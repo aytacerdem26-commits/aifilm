@@ -66,6 +66,8 @@ prompt'a çevirir. Böylece ses kartı, ışık ve referanslar bütün kliplerde
 
 ## Replikler
 - Pencere = kelime / 3 sn (en çok +0.5). Bol pencereyi model uydurma sözle doldurur.
+- Replik, içinde bulunduğu çekimin **ilk 1 saniyesinde** başlar. Önce uzun bir hareket varsa onu ayrı çekime al;
+  tek çekime koyarsan model önce hareketi bitirir, sözü klibin sonuna atar (testte 2.6 sn kaydı).
 - Cevap 0.1–0.3 sn sonra gelir; araya hareket girdiyse 1–2 sn.
 - Son sözle klip sonu arasında en az 1 sn, filmin son klibinde 3–4 sn kalır.
 - `delivery` tek kısa tavır: `clipped and cold`. Repliğin içindeki bir kelimeyi kullanma.

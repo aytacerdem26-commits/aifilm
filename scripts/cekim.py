@@ -25,6 +25,7 @@ MAX_PROMPT = 20000            # genaipro happywanx prompt_max
 MAX_REFS = 50
 WPS_MAX, WPS = 3.7, 3.0       # İngilizce: en hızlı ve planlama hızı (kelime/sn)
 LINE_SLACK = 0.5              # replik penceresinde izin verilen fazla süre
+LINE_DELAY = 1.0              # replik, çekiminin başından en geç bu kadar sonra başlar
 TAIL_S, FINAL_TAIL_S = 1.0, 3.0
 CUT_MIN, IMPACT_MIN = 1.2, 1.5
 EXTEND_TAIL_S = 5             # uzatmada önceki klipten referans verilen son saniyeler
@@ -192,6 +193,9 @@ def check_clip(data, s, last_id, proj=None):
             c = cuts[int(ln["cut"]) - 1]
             if not float(c["from"]) - 0.05 <= a < float(c["to"]):
                 err.append(f"replik {j}: {a:g}. saniyede başlıyor ama çekim {ln['cut']} {c['from']}-{c['to']}")
+            if a - float(c["from"]) > LINE_DELAY + 0.01:
+                warn.append(f"replik {j}: çekim {ln['cut']} başladıktan {a - float(c['from']):.1f} sn sonra; model önce "
+                            "hareketi bitirip sözü sona atıyor. Hareketi ayrı çekime al, söz çekimin başında başlasın")
             if ln.get("mode", "on_screen") == "on_screen" and who not in c.get("visible", []):
                 err.append(f"replik {j}: {who} çekim {ln['cut']} içinde görünmüyor (mode: off_screen/thought/narration?)")
         if a < prev_end - 0.01:

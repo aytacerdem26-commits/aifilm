@@ -1,7 +1,10 @@
 # HappyWan testi: dala takılıp düşme (İngilizce)
 
-Yeni yöntemin ilk denemesi: karakter sayfası + mekân referansı + `cekim.py` planı.
-- Plan: `03_cekim_listesi.json` (K01, 12 sn, 3 çekim, 2 replik), denetimden geçti.
-- Bekleyen: referanslar (`refs/path.png`, `refs/ryan.png`) ve 480p klip. Kullanıcı kredi onayı bekleniyor.
-- Tahmin: yüz 0.18 + kıyafet 0.18 + karakter sayfası 1.43 + mekân 0.18 + klip 2.58 = **4.55 kredi**
-- Panel sınaması: `isik_tablosu.txt` (6 ışık seçeneği × 2 sn = 12 sn, 480p 2.58 kredi). Onay bekliyor.
+| Adım | Durum | Kredi |
+|---|---|---|
+| Referanslar (yüz, kıyafet, sayfa, yol) | tamam | 1.97 |
+| Işık tablosu, 11 sn 480p | tamam, 6/6 ışık ayrışıyor | 2.36 |
+| K01, 13 sn 480p | tamam; son replik geç | 2.79 |
+
+**Harcanan:** 7.12 (onaylanan 7.13). Ayrıntı: `05_denetim.md`.
+**Sıradaki:** kullanıcı İngilizce sesi dinleyip onaylar; sonra gerçek filme geçilir.
