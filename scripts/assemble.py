@@ -127,6 +127,15 @@ def write_srt(shots, starts, path, audio_dir=None):
     çekim başlamadan biter (geçişlerde iki satır üst üste binmesin)."""
     lines, n = [], 1
     for i, (shot, st) in enumerate(zip(shots, starts)):
+        if shot.get("lines"):  # HappyWan klibi: her repliğin kendi zamanı var
+            off = st - float(shot.get("trim_start_s") or 0)
+            stop = st + float(shot.get("_dur", shot["duration_s"])) - 0.05
+            for ln in shot["lines"]:
+                a, end = off + float(ln["from"]), min(off + float(ln["to"]) + 0.3, stop)
+                if a >= st - 0.05 and end > a:
+                    lines += [str(n), f"{srt_time(max(a, 0))} --> {srt_time(end)}", ln["text"], ""]
+                    n += 1
+            continue
         text = shot.get("dialogue") or shot.get("voiceover")
         if not text:
             continue

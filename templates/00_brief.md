@@ -7,6 +7,7 @@
 - **Görsel stil:**
 - **En-boy oranı:** 16:9
 - **Hedef platform:** (YouTube / Reels / festival ...)
-- **Dil:** Türkçe diyalog / altyazı
+- **Dil:** İngilizce diyalog; altyazı (İngilizce / Türkçe / yok)
+- **Çözünürlük:** 720p (480p taslak / 720p / 1080p)
 - **Kredi bütçesi:**
 - **Olmazsa olmazlar / kaçınılacaklar:**

@@ -1,6 +1,6 @@
 # Seedance testi: dala takılıp düşme
 
-Görev `18fe88a9-ad58-4a0b-98d9-cfc6881b969c` · dance_2_5 · 480p · 10 sn · 16:9 · referanssız · 465 kredi · tek deneme.
+Görev `18fe88a9-ad58-4a0b-98d9-cfc6881b969c` · dance_2_5 · 480p · 10 sn · 16:9 · referanssız · 4,65 kredi (API birimi 465) · tek deneme.
 Yeniden indirme (kredisiz): `python3 scripts/genaipro.py fetch 18fe88a9-ad58-4a0b-98d9-cfc6881b969c --dance --out projects/seedance-test/clips/dal-dusme_480p.mp4`
 
 | Ölçüt | Sonuç | Not |

@@ -13,9 +13,11 @@ Tekil komutlar (sonucu indirir, JSON özet basar):
   video/ingredients ... --omni [--omni-duration 4|6|8|10] [--omni-resolution 720p]
                                                     Omni 1.1 (omni_flash), video başına ücretli
   dance-options                                     Seedance (dance_*) modelleri, süre ve fiyatları (kredisiz)
-  dance  --prompt-file P.txt --duration 10 --resolution 480p --max-credits 500 --out x.mp4
-         [--model dance_2_5] [--ref a.png b.mp4 c.mp3 ...] [--start k.png [--end e.png]]
-                                                    Seedance: 4-30 sn, çok çekimli, sesli; saniye başına ücretli
+  dance  --prompt-file P.txt --duration 10 --resolution 480p --max-credits 5 --out x.mp4
+         [--model happywanx|dance_2_5] [--ref a.png b.mp4 c.mp3 ...] [--start k.png [--end e.png]]
+                                                    HappyWan (2-45 sn) / Seedance (4-30 sn): çok çekimli, sesli
+  dance-image --prompt P [--ref a.png ...] --max-credits 1.5 --out x.png
+                                                    Seedream görsel (karakter sayfası, mekân)
   voices [--search S] [--language tr] [--gender female]        ElevenLabs ses kataloğu
   voice-design --instructions "..."                 Sirius ses tasarımı önizlemesi (ücretsiz)
   voice-design-save ID --name AD                    Önizlemeyi kaydet → voice_design_id
@@ -25,12 +27,18 @@ Tekil komutlar (sonucu indirir, JSON özet basar):
 Çekim listesi üzerinde toplu komutlar (03_cekim_listesi.json'ı günceller):
   keyframes projects/<slug> [--ids S01,S02] [--variants 2]
   clips     projects/<slug> [--ids S01,S02] [--variants 2]
+  happywan  projects/<slug> [--ids K01] --resolution 480p --max-credits 5   (scripts/cekim.py planından)
+
+Kredi: API 1/100 kredi biriminde sayı döndürür (465 → sitede 4,65 kredi). Buradaki çıktı ve
+--max-credits hep SİTEDEKİ kredidir.
 """
 import argparse
 import http.client
 import json
+import math
 import mimetypes
 import os
+import subprocess
 import sys
 import time
 import urllib.error
@@ -38,6 +46,8 @@ import urllib.parse
 import urllib.request
 import uuid
 from pathlib import Path
+
+import cekim
 
 BASE = os.environ.get("GENAIPRO_BASE_URL", "https://genaipro.io/api")
 ROOT = Path(__file__).resolve().parent.parent
@@ -59,6 +69,9 @@ OMNI_DURATIONS = (4, 6, 8, 10)
 OMNI_RESOLUTIONS = ("360p", "720p", "1080p")
 OMNI_PRICE_TABLE = {"360p": {4: 4, 6: 5, 8: 6, 10: 7}, "720p": {4: 7, 6: 10, 8: 12, 10: 15},
                     "1080p": {4: 7, 6: 10, 8: 12, 10: 15}}
+
+
+UNIT = 100  # API birimi / site kredisi
 
 
 # ─── HTTP ───────────────────────────────────────────────────────────────────
@@ -234,8 +247,35 @@ def submit_ingredients(prompt, refs, aspect="16:9", n=1, upscale="", omni=None):
                            files=[("reference_images", r) for r in refs[:3]]))
 
 
-def dance_options():
-    return request("GET", "/v2/dance/options")["options"]
+def dance_options(reference_seconds=0):
+    """Video referansı verilirse fiyata referansın süresi de eklenir."""
+    return request("GET", "/v2/dance/options",
+                   params={"reference_seconds": reference_seconds or None})["options"]
+
+
+def dance_price(options, model, resolution, duration=0):
+    """(kredi, prompt sınırı); yoksa ya da stokta değilse çıkar."""
+    o = next((o for o in options if (o["model"], o["resolution"], o["duration"] or 0)
+              == (model, resolution, duration)), None)
+    if not o or not o["in_stock"]:
+        sys.exit(f"{model} {resolution} {duration} sn yok ya da stokta değil (dance-options'a bakın)")
+    return o["price"] / UNIT, o["prompt_max"]
+
+
+def guard(price, cap):
+    if price > cap + 1e-9:
+        sys.exit(f"fiyat {price:.2f} kredi, onaylanan üst sınır {cap:.2f}: gönderilmedi")
+
+
+def video_seconds(paths):
+    """Video referanslarının toplam süresi (yukarı yuvarlanmış)."""
+    total = 0.0
+    for p in paths:
+        if (mimetypes.guess_type(str(p))[0] or "").startswith("video/"):
+            total += float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
+                                           "default=nw=1:nk=1", str(p)], check=True, capture_output=True,
+                                          text=True).stdout)
+    return math.ceil(total)
 
 
 def dance_upload(paths):
@@ -307,8 +347,13 @@ def cmd_fetch(a):
 
 
 def cmd_credits(a):
-    emit({"user": request("GET", "/v2/me"),
-          "veo_credits": request("GET", "/v2/veo/credits"),
+    veo = request("GET", "/v2/veo/credits")
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    live = [c for c in veo if c["expires_at"] > now]
+    emit({"gorsel_video_kredisi": {"kalan": sum(c["quota"] - c["used"] for c in live) / UNIT,
+                                   "paketler": [{"kalan": (c["quota"] - c["used"]) / UNIT, "bitis": c["expires_at"]}
+                                                for c in live if c["quota"] > c["used"]]},
+          "user": request("GET", "/v2/me"),
           "voice_credits": request("GET", "/v1/labs/credits")})
 
 
@@ -342,27 +387,37 @@ def cmd_dance_options(a):
         if o["duration"]:
             rows.setdefault((o["model"], o["resolution"]), []).append(o)
     emit([{"model": m, "resolution": r, "durations": [min(o["duration"] for o in v), max(o["duration"] for o in v)],
-           "credits_per_s": round(v[-1]["price"] / v[-1]["duration"], 1),
+           "credits_per_s": round(v[-1]["price"] / v[-1]["duration"] / UNIT, 3),
            "in_stock": any(o["in_stock"] for o in v)} for (m, r), v in rows.items()])
 
 
 def cmd_dance(a):
     prompt = Path(a.prompt_file).read_text(encoding="utf-8").strip() if a.prompt_file else a.prompt
-    opt = next((o for o in dance_options() if (o["model"], o["resolution"], o["duration"])
-                == (a.model, a.resolution, a.duration)), None)
-    if not opt or not opt["in_stock"]:
-        sys.exit(f"{a.model} {a.resolution} {a.duration} sn yok ya da stokta değil (dance-options'a bakın)")
-    if len(prompt) > opt["prompt_max"]:
-        sys.exit(f"prompt {len(prompt)} karakter; sınır {opt['prompt_max']}")
-    if opt["price"] > a.max_credits:
-        sys.exit(f"fiyat {opt['price']} kredi, onaylanan üst sınır {a.max_credits}: gönderilmedi")
-    print(f"  {a.model} {a.resolution} {a.duration} sn: {opt['price']} kredi", file=sys.stderr)
+    price, limit = dance_price(dance_options(video_seconds(a.ref)), a.model, a.resolution, a.duration)
+    if len(prompt) > limit:
+        sys.exit(f"prompt {len(prompt)} karakter; sınır {limit}")
+    guard(price, a.max_credits)
+    print(f"  {a.model} {a.resolution} {a.duration} sn: {price:.2f} kredi", file=sys.stderr)
     tid = submit_dance(prompt, a.model, a.resolution, a.duration, a.aspect, a.ref, a.start, a.end)
+    finish_dance(tid, price, a.out, a.timeout)
+
+
+def cmd_dance_image(a):
+    price, _ = dance_price(dance_options(), a.model, a.resolution)
+    guard(price, a.max_credits)
+    print(f"  {a.model} {a.resolution}: {price:.2f} kredi", file=sys.stderr)
+    tid = task_id(request("POST", "/v2/dance/images", retry=False, json_body={
+        "model": a.model, "resolution": a.resolution, "aspect_ratio": a.aspect, "prompt": a.prompt,
+        "reference_images": dance_upload(a.ref)}))
+    finish_dance(tid, price, a.out, 900, interval=6)
+
+
+def finish_dance(tid, price, out, timeout, interval=15):
     print(f"  görev {tid} başladı", file=sys.stderr)
-    t = wait_tasks([tid], "dance", timeout=a.timeout)[tid]
-    emit({"task_id": tid, "status": t["status"], "error": t.get("error"), "credits": opt["price"],
+    t = wait_tasks([tid], "dance", interval=interval, timeout=timeout)[tid]
+    emit({"task_id": tid, "status": t["status"], "error": t.get("error"), "credits": price,
           "file_urls": t.get("file_urls", []),
-          "files": save_outputs(t, a.out) if t["status"] == "completed" else []})
+          "files": save_outputs(t, out) if t["status"] == "completed" else []})
 
 
 def cmd_ingredients(a):
@@ -459,6 +514,8 @@ def batch(project, shots, submit, kind, out_dir, ext, url_field, file_field, ok_
         for s in wave:
             tid = submit(s)
             jobs[tid] = s["id"]
+            s["task_id"] = tid
+            save_shotlist(p, data)  # bağlantı koparsa ücretli iş `fetch` ile bulunabilsin
             print(f"{s['id']}: görev {tid}", file=sys.stderr)
         results = wait_tasks(list(jobs), kind, interval=15 if ext == "mp4" else 8)
         for tid, t in results.items():
@@ -484,7 +541,7 @@ def cmd_keyframes(a):
     p, data = load_shotlist(a.project)
     proj = p.parent
     ar = data.get("aspect_ratio", "16:9")
-    shots = select(data["shots"], a.ids, {"planned", "keyframe_failed"})
+    shots = [s for s in select(data["shots"], a.ids, {"planned", "keyframe_failed"}) if not cekim.is_happywan(s)]
 
     def submit(s):
         refs = [proj / r for r in s.get("refs", [])]
@@ -504,7 +561,7 @@ def cmd_clips(a):
     ar = data.get("aspect_ratio", "16:9")
     if ar not in VIDEO_AR:
         sys.exit(f"Veo yalnızca 16:9 ve 9:16 destekler (liste: {ar})")
-    shots = select(data["shots"], a.ids, {"keyframe_approved", "clip_failed"})
+    shots = [s for s in select(data["shots"], a.ids, {"keyframe_approved", "clip_failed"}) if not cekim.is_happywan(s)]
     upscale = "1080p" if data.get("resolution") == "1080p" else ""
 
     res = data.get("resolution", "720p") if data.get("resolution") in OMNI_RESOLUTIONS else "720p"
@@ -527,6 +584,53 @@ def cmd_clips(a):
 
     batch((p, data), shots, submit, "veo", "clips", "mp4",
           "clip_url", "clip_file", "clip_done", "clip_failed")
+
+
+def tail_clip(src, seconds):
+    """Uzatma referansı: önceki klibin son saniyeleri (video referansı süreyle ücretlendirilir)."""
+    out = src.with_name(f"_tail_{src.stem}.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-sseof", f"-{seconds}", "-i", str(src), "-c:v", "libx264",
+                    "-crf", "16", "-c:a", "aac", str(out)], check=True)
+    return out
+
+
+def cmd_happywan(a):
+    p, data = load_shotlist(a.project)
+    proj, by_id = p.parent, {s["id"]: s for s in data["shots"]}
+    shots = [s for s in select(data["shots"], a.ids, {"planned", "clip_failed"}) if cekim.is_happywan(s)]
+    ready = []
+    for s in shots:
+        parent = by_id.get(s.get("extends") or "")
+        if s.get("extends") and not (parent and parent.get("clip_file") and (proj / parent["clip_file"]).exists()):
+            print(f"  {s['id']} atlandı: önce {s['extends']} üretilmeli, sonra komutu yeniden çalıştırın", file=sys.stderr)
+        else:
+            ready.append(s)
+    if not ready:
+        sys.exit("üretilecek klip yok")
+    if cekim.report(data, ready, proj):
+        sys.exit("planda hata var: gönderilmedi")
+    refs, total, options = {}, 0.0, {}
+    for s in ready:
+        files = [proj / data["assets"][k]["file"] for k in s.get("assets", []) if data["assets"][k].get("file")]
+        if missing := [str(f) for f in files if not f.exists()]:
+            sys.exit(f"{s['id']}: referans dosyası yok: {missing}")
+        if s.get("extends"):
+            files.append(tail_clip(proj / by_id[s["extends"]]["clip_file"], cekim.EXTEND_TAIL_S))
+        sec = video_seconds(files)
+        options.setdefault(sec, None)
+        options[sec] = options[sec] or dance_options(sec)
+        total += dance_price(options[sec], "happywanx", a.resolution, s["duration_s"])[0]
+        refs[s["id"]] = files
+        s["video_prompt"] = cekim.build_prompt(data, s)
+    print(f"{len(ready)} klip, {a.resolution}: {total:.2f} kredi", file=sys.stderr)
+    guard(total, a.max_credits)
+
+    def submit(s):
+        s["clip_resolution"] = a.resolution
+        return submit_dance(s["video_prompt"], "happywanx", a.resolution, s["duration_s"],
+                            data.get("aspect_ratio", "16:9"), refs[s["id"]])
+
+    batch((p, data), ready, submit, "dance", "clips", "mp4", "clip_url", "clip_file", "clip_done", "clip_failed")
 
 
 # ─── CLI ────────────────────────────────────────────────────────────────────
@@ -586,17 +690,34 @@ def main():
     g = s.add_mutually_exclusive_group(required=True)
     g.add_argument("--prompt")
     g.add_argument("--prompt-file")
-    s.add_argument("--model", default="dance_2_5")
+    s.add_argument("--model", default="happywanx")
     s.add_argument("--resolution", default="480p")
     s.add_argument("--duration", type=int, required=True)
     s.add_argument("--aspect", default="16:9", choices=["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"])
     s.add_argument("--ref", nargs="*", default=[], help="görsel/video/ses referansları")
     s.add_argument("--start")
     s.add_argument("--end")
-    s.add_argument("--max-credits", type=int, required=True, help="onaylanan üst sınır; fiyat aşarsa gönderilmez")
+    s.add_argument("--max-credits", type=float, required=True, help="onaylanan üst sınır (site kredisi); aşarsa gönderilmez")
     s.add_argument("--timeout", type=int, default=1800)
     s.add_argument("--out", required=True)
     s.set_defaults(fn=cmd_dance)
+
+    s = sub.add_parser("dance-image", help="Seedream görsel")
+    s.add_argument("--prompt", required=True)
+    s.add_argument("--model", default="dance_image_5_5", choices=["dance_image_5_5", "dance_image_5_0_pro", "dance_image_5_0"])
+    s.add_argument("--resolution", default="2k", choices=["1k", "2k"])
+    s.add_argument("--aspect", default="16:9", choices=["auto", "16:9", "3:2", "4:3", "1:1", "3:4", "2:3", "9:16"])
+    s.add_argument("--ref", nargs="*", default=[])
+    s.add_argument("--max-credits", type=float, required=True)
+    s.add_argument("--out", required=True)
+    s.set_defaults(fn=cmd_dance_image)
+
+    s = sub.add_parser("happywan", help="çekim planındaki HappyWan kliplerini üretir")
+    s.add_argument("project")
+    s.add_argument("--ids", help="virgülle ayrılmış klip ID'leri")
+    s.add_argument("--resolution", default="480p", choices=["480p", "720p", "1080p"])
+    s.add_argument("--max-credits", type=float, required=True, help="bu çalıştırmanın onaylanan toplam üst sınırı")
+    s.set_defaults(fn=cmd_happywan)
 
     s = sub.add_parser("voices")
     for f in ("search", "language", "gender", "age", "accent", "use-case"):

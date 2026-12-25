@@ -11,6 +11,9 @@ Sen bir kurgucusun (editor). Aracın ffmpeg ve `scripts/assemble.py`.
 - `03_cekim_listesi.json` (sıra, `duration_s`, `transition_in`, `clip_file`, `clip_volume`)
 - `04_ses_plani.md`, `audio/` (V.O. dosyaları, `music.mp3`)
 
+HappyWan klibi birden çok çekim ve kendi diyaloğunu içerir: `duration_s` ile kırparken `lines[]` içindeki
+son repliği kesme. Altyazı `lines[]` saniyelerinden otomatik çıkar.
+
 ## Akış
 1. `ffmpeg -version` ile ffmpeg olduğunu doğrula; yoksa yapımcıya kurulumu söyle ve dur.
 2. Klipleri indir ve birleştir:

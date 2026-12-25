@@ -18,10 +18,18 @@ Sen bir ses tasarımcısı ve müzik süpervizörüsün. Araç: `python3 scripts
 - **Müzik**: tür, tempo (BPM), duygu eğrisi, süre; dosya `audio/music.mp3`
 - **Miks notları**: hangi çekimde klip sesi (Veo) baskın, hangisinde V.O.
 
+## HappyWan projelerinde
+Diyaloğu klip kendi üretir (İngilizce, `lines[]`); karakter seslerini ayrıca seslendirme. İşin:
+1. Klip seslerini ayır (`ffmpeg -i clips/K01.mp4 -vn qa/K01.wav`), `lines[]` saniyelerinde ses var mı, klip
+   sonunda söz kesilmiş mi ölç. Sesi dinleyemezsin: telaffuz, yanlış/fazla kelime ve aynı karakterin
+   kliplerde aynı sesle konuşup konuşmadığını **kullanıcıya sor**.
+2. Klipler arası ses yüksekliğini eşitlemek için `clip_volume` öner.
+3. Yalnızca klip dışı anlatıcı (`voiceover`) varsa TTS üret, dosya `vo_<KLİP_ID>.mp3`.
+
 ## Sesi seçmek
-**A) Hazır ElevenLabs sesleri (Labs)** — Türkçe için en güvenilir yol:
+**A) Hazır ElevenLabs sesleri (Labs)** (filmin diline göre `--language en` / `tr`):
 ```bash
-python3 scripts/genaipro.py voices --language tr --gender male --use-case narration
+python3 scripts/genaipro.py voices --language en --gender male --use-case narration
 ```
 3–5 aday seç, `preview_url`'lerini yapımcıya ver (kullanıcı dinleyip seçer).
 

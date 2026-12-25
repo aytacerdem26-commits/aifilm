@@ -23,9 +23,9 @@ maliyet tahmini verir.
 |---|---|---|
 | `senarist` | Logline, karakterler, AI'a uygun senaryo | Dosya |
 | `sanat-yonetmeni` | Stil rehberi, CHAR_/LOC_ tarif blokları, referans görseller | genaipro görsel (Nano Banana Pro) |
-| `yonetmen` | Çekim listesi, kadraj, kamera, İngilizce prompt'lar | Dosya |
-| `goruntu-uretici` | Çekim başına anahtar kare (referanslı) | genaipro görsel |
-| `animator` | Anahtar kareden klip | genaipro Veo frames-to-video |
+| `yonetmen` | Klip planı: çekimler, kamera, sahneleme, replik saniyeleri | Dosya, `cekim.py` |
+| `goruntu-uretici` | Anahtar kare (yalnızca eski Veo projeleri) | genaipro görsel |
+| `animator` | Plandan klip | genaipro HappyWan (eski: Veo) |
 | `ses-tasarimcisi` | Ses seçimi/tasarımı, V.O., müzik planı | genaipro ElevenLabs / Sirius TTS |
 | `sureklilik-denetcisi` | Tutarlılık & artefakt kontrolü, yeniden üretim kararı | Görüntü inceleme |
 | `kurgucu` | Birleştirme, geçişler, ses miksi, altyazı, 9:16 | ffmpeg |
@@ -48,12 +48,19 @@ Tüm üretim `scripts/genaipro.py` üzerinden (yalnızca Python standart kütüp
 python3 scripts/genaipro.py credits
 python3 scripts/genaipro.py image --prompt "..." --ref refs/elif.png --n 4 --out refs/elif.png
 python3 scripts/genaipro.py keyframes projects/<slug> --variants 2   # tüm çekimler, JSON'u günceller
-python3 scripts/genaipro.py clips projects/<slug>                    # Veo frames-to-video
+python3 scripts/genaipro.py clips projects/<slug>                    # Veo frames-to-video (eski projeler)
+python3 scripts/cekim.py check|build projects/<slug>                 # HappyWan planını denetle / prompt kur
+python3 scripts/genaipro.py happywan projects/<slug> --ids K01 --resolution 480p --max-credits 5
+python3 scripts/genaipro.py dance-image --prompt "..." --ref yuz.png kiyafet.png --max-credits 1.5 --out refs/mira.png
 python3 scripts/genaipro.py voices --language tr --gender female
 python3 scripts/genaipro.py tts --voice-id <id> --text "..." --out audio/vo_S01.mp3
 ```
 
-Sınırlar: Veo yalnızca 16:9 / 9:16, klip ~8 sn (kurguda kırpılır), ayrı dudak senkronu ve müzik
+HappyWan (ana motor): 4–44 sn'lik klip, içinde birden çok çekim ve İngilizce diyalog, 50 görsel referans.
+Yönetmen planı `03_cekim_listesi.json`'a yazar; `cekim.py` süre, replik hızı, kadraj dışı kişi, düşme/darbe
+gibi hataları üretimden önce yakalar ve prompt'u kurar.
+
+Eski Veo yolunun sınırları: Veo yalnızca 16:9 / 9:16, klip ~8 sn (kurguda kırpılır), ayrı dudak senkronu ve müzik
 üretimi yok. Diyaloglar Veo'ya klip içinde ürettirilir ya da V.O. olarak seslendirilir;
 müzik `audio/music.mp3` olarak eklenir.
 
@@ -79,7 +86,7 @@ projects/<slug>/
 - Claude Code (proje klasöründe açılınca `.claude/agents` ve `/film` otomatik yüklenir)
 - **genaipro.io** hesabı ve API anahtarı (avatar → Manage Account → API Key).
   `.env.example`'ı `.env` olarak kopyalayıp `GENAIPRO_API_KEY=...` yaz (`.env` git'e girmez).
-  Veo kredisi (görsel/video: istek başına 1) ve Voice AI kredisi (TTS: karakter başına) gerekir.
+  Görsel/video kredisi (HappyWan saniye başına, görsel istek başına) ve Voice AI kredisi (TTS: karakter başına) gerekir.
 - `ffmpeg` + `ffprobe`, `python3` (kurgu için)
 
 Kurguyu elle çalıştırmak:

@@ -16,6 +16,8 @@ filmden çıkmış gibi görünmesini sağlamak.
 - **Renk paleti** (4–6 renk, hex ile) ve ışık yaklaşımı
 - **Kamera dili** (lens, derinlik, hareket tercihleri)
 - **STYLE_SUFFIX** — her görsel prompt'unun sonuna eklenecek tek satırlık İngilizce stil ifadesi
+- **HappyWan cümleleri** (İngilizce, yönetmen `look` alanına aynen koyar): tek stil cümlesi, tek lens/film
+  cümlesi. Canlı çekimde `smooth`, `flawless`, `glowing` gibi plastik cilt sözcükleri kullanma.
 - **Kaçınılacaklar** listesi
 - **Karakter kartları** — her karakter için sabit İngilizce tarif bloğu (`CHAR_<AD>`): yüz, saç,
   yaş, vücut, kıyafet, aksesuar. Bu blok bütün prompt'larda kelimesi kelimesine tekrar kullanılır.
@@ -23,22 +25,37 @@ filmden çıkmış gibi görünmesini sağlamak.
 - **Referanslar** tablosu: `CHAR_/LOC_` adı → `refs/<ad>.png`
 
 ## Çıktı 2: Referans görseller (genaipro.io)
-Tek araç: `python3 scripts/genaipro.py` (her istek Veo havuzundan **1 kredi**, varyant sayısı fark etmez).
+Tek araç: `python3 scripts/genaipro.py` (`image`: istek başına **1 kredi**, varyant sayısı fark etmez; `dance-image`: aşağıdaki fiyatlar).
 
-1. Her ana karakter için bir **karakter sayfası** (nötr gri arka plan, tam boy + yüz yakın plan,
-   aynı kıyafet, önden ışık), 4 varyantla:
+1. Her ana karakter **üç adımda** sabitlenir; videoya yalnızca son sayfa girer:
+   1. **Yüz** (3:4): düz beyaz fon, iki yandan eşit yumuşak ışık, sade yaka, sakin ifade, saç ve başın
+      tamamı görünür. Birkaç seçenek üret, kullanıcı seçsin.
+   2. **Kıyafet** (3:4): içi boş, düz zemine serilmiş tek takım; yakadan ayakkabıya tüm parçalar bir kez.
+      Eldeki eşya, telefon, gözlük bu resme girmez.
+   3. **Karakter sayfası** (16:9): birinci referans yüz, ikinci referans kıyafet. Açık gri fonda üç panel:
+      solda boyundan ayakkabıya ön, ortada tam boy arka, sağda büyük yüz. **Sayfada tek bir yüz görünür**;
+      ön ya da arka panelde ikinci yüz çıktıysa yeniden üret. Yüzü kelimeyle tarif etme, referans söylesin.
+      Eller boş, kıyafet temiz; yara/kir gibi durumlar sayfaya değil klibin `states` alanına yazılır.
    ```bash
-   python3 scripts/genaipro.py image --n 4 --aspect 16:9 \
-     --prompt "Character sheet, full body and close-up portrait of <CHAR_ blok>, neutral grey background, <STYLE_SUFFIX>" \
-     --out projects/<slug>/refs/elif.png
+   # Seedream (kredi, site birimi): 5_0 2k 0.18 · 5_5 2k 1.43 · 5_0_pro 2k 1.72
+   python3 scripts/genaipro.py dance-image --model dance_image_5_0 --aspect 3:4 --max-credits 0.2 \
+     --prompt "<yüz>" --out projects/<slug>/refs/_mira_face.png
+   python3 scripts/genaipro.py dance-image --model dance_image_5_0 --aspect 3:4 --max-credits 0.2 \
+     --prompt "<kıyafet>" --out projects/<slug>/refs/_mira_outfit.png
+   python3 scripts/genaipro.py dance-image --model dance_image_5_5 --aspect 16:9 --max-credits 1.5 \
+     --ref projects/<slug>/refs/_mira_face.png projects/<slug>/refs/_mira_outfit.png \
+     --prompt "<sayfa>" --out projects/<slug>/refs/mira.png
    ```
-   Çıktılar `elif_v1.png … elif_v4.png` olarak iner. Read ile hepsine bak, en iyisini
-   `refs/elif.png` olarak kopyala (diğerlerini silebilirsin).
-2. Her mekân için bir **establishing** görsel (karaktersiz), aynı yöntemle.
+   Birden çok dosya inerse (`_v1…`) Read ile bak, en iyisini asıl ada kopyala.
+   Aynı sahnedeki kişiler orta planda bir bakışta ayrılmalı: saç, boy, sakal ya da ton farkı ver.
+   Yeni kıyafet = yeni kıyafet resmi + yeni sayfa (yüz aynı kalır).
+2. Her mekân için **boş** bir genel görünüş (16:9): insan yok, ortada yürünecek açık zemin, kapılar kapalı,
+   ışık kaynakları kadrajda belli. Kamera göz hizasında.
+   Hikâyenin döndüğü eşya için ayrı resim (düz gri zemin, tek başına).
 3. İkinci karakterden itibaren stil birliği için önceki onaylı referansı `--ref` ile ver
    (en fazla 5 referans).
-4. Model: varsayılan `nano_banana_pro` (referansla tutarlılıkta en iyisi). Fotogerçekçi
-   mekânlar için `--model imagen_4` deneyebilirsin.
+4. `image` komutunun varsayılanı `nano_banana_pro`; fotogerçekçi mekânlar için `--model imagen_4`
+   deneyebilirsin.
 
 ## Kurallar
 - Yapımcının verdiği kredi bütçesini aşma; aşacaksan dur ve raporla.
