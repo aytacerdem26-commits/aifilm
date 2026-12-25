@@ -31,6 +31,8 @@ Sen AI video üretim operatörüsün. Ana motor **HappyWan** (`happywanx`, genai
   `python3 scripts/genaipro.py fetch <task_id> --dance --out projects/<slug>/clips/<ID>.mp4`
 - 480p taslak ile 720p/1080p **ayrı üretimdir**; aynı görüntünün büyütülmüşü çıkmaz. Taslağı planı
   sınamak için kullan, bütün filmi iki kez üretme.
+- `N-second videos are temporarily unavailable` hatası kredi harcamaz: yapımcıya söyle, yönetmen süreyi 1 sn
+  kaydırsın.
 - İçerik filtresine takılan klibi aynı içeriği başka kelimeyle geçirmeye çalışma; yönetmenden sahneyi
   yeniden kurmasını iste.
 - Aynı klip en fazla iki kez yeniden üretilir; sonra yapımcıya dön.

@@ -1,11 +1,11 @@
-SOUND: no music, quiet room tone; nobody speaks. A camera test in 6 shots of exactly two seconds each, with hard cuts. The person, clothes, pose, room and framing are identical in every shot; only the one thing named in each shot changes.
+SOUND: no music, quiet room tone; nobody speaks. A camera test in 6 shots of equal length, with hard cuts. The person, clothes, pose, room and framing are identical in every shot; only the one thing named in each shot changes.
 PERSON: a 40-year-old woman with short dark hair, plain grey wool sweater, seated at a wooden table, hands resting on it, looking just right of the lens.
 PLACE: a small room with one window on screen left, a desk lamp and a candle on the table, a door in the back wall.
 FRAMING in every shot: medium close-up from the chest up, eye level, locked-off camera.
-SHOT 1 (0.0s to 2.0s): The background is bright and the people stand against it as dark shapes, only their outlines readable, no light on their faces.
-SHOT 2 (2.0s to 4.0s), cut to: Only lamps, candles, screens or fires that are visible inside the frame light the scene; brightness falls off quickly and everything away from them stays dark.
-SHOT 3 (4.0s to 6.0s), cut to: Daylight enters from one window and fades across the room, bright beside the glass and dim at the far wall.
-SHOT 4 (6.0s to 8.0s), cut to: Soft light falls from above and slightly behind, tops of heads and shoulders are bright, eye sockets and fronts of faces stay in shadow.
-SHOT 5 (8.0s to 10.0s), cut to: The main light is behind the people and shines toward the lens, a warm bright rim runs around hair and shoulders, faces are in open shadow, light haze in the air.
-SHOT 6 (10.0s to 12.0s), cut to: One large soft light comes from the side at face height, one half of each face is lit and the other half falls into shadow.
+SHOT 1 (0.0s to 1.8s): The background is bright and the people stand against it as dark shapes, only their outlines readable, no light on their faces.
+SHOT 2 (1.8s to 3.7s), cut to: Only lamps, candles, screens or fires that are visible inside the frame light the scene; brightness falls off quickly and everything away from them stays dark.
+SHOT 3 (3.7s to 5.5s), cut to: Daylight enters from one window and fades across the room, bright beside the glass and dim at the far wall.
+SHOT 4 (5.5s to 7.3s), cut to: Soft light falls from above and slightly behind, tops of heads and shoulders are bright, eye sockets and fronts of faces stay in shadow.
+SHOT 5 (7.3s to 9.2s), cut to: The main light is behind the people and shines toward the lens, a warm bright rim runs around hair and shoulders, faces are in open shadow, light haze in the air.
+SHOT 6 (9.2s to 11.0s), cut to: One large soft light comes from the side at face height, one half of each face is lit and the other half falls into shadow.
 LIMITS: no on-screen text, labels, subtitles or logos.

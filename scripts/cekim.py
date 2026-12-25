@@ -294,14 +294,16 @@ def build_prompt(data, s):
     return "\n".join(out)
 
 
-def board(group, ids=None):
-    """Aynı kişi ve kadraj, her 2 saniyede bir seçenek: panel cümlelerinin gerçekten fark yaratıp yaratmadığını gösterir."""
+def board(group, ids=None, seconds=None):
+    """Aynı kişi ve kadraj, eşit sürelerle birer seçenek (varsayılan 2 sn): panel cümlelerinin gerçekten fark yaratıp yaratmadığını gösterir."""
     keys = ids.split(",") if ids else list(PANEL[group])
     if bad := [k for k in keys if k not in PANEL[group]]:
         sys.exit(f"panelde yok: {bad}")
-    if not 2 <= len(keys) * 2 <= 44:
-        sys.exit("en çok 22 seçenek")
-    out = [f"SOUND: no music, quiet room tone; nobody speaks. A camera test in {len(keys)} shots of exactly two seconds each, "
+    total = seconds or len(keys) * 2
+    each = total / len(keys)
+    if not 2 <= total <= 44 or each < CUT_MIN:
+        sys.exit(f"{len(keys)} seçenek {total} sn'ye sığmaz (seçenek başına en az {CUT_MIN} sn, toplam en çok 44)")
+    out = [f"SOUND: no music, quiet room tone; nobody speaks. A camera test in {len(keys)} shots of equal length, "
            "with hard cuts. The person, clothes, pose, room and framing are identical in every shot; only the one thing "
            "named in each shot changes.",
            "PERSON: a 40-year-old woman with short dark hair, plain grey wool sweater, seated at a wooden table, "
@@ -309,9 +311,9 @@ def board(group, ids=None):
            "PLACE: a small room with one window on screen left, a desk lamp and a candle on the table, a door in the back wall.",
            "FRAMING in every shot: medium close-up from the chest up, eye level, locked-off camera."]
     for i, k in enumerate(keys):
-        out.append(f"SHOT {i + 1} ({2 * i}.0s to {2 * i + 2}.0s){': ' if i == 0 else ', cut to: '}{PANEL[group][k]}.")
+        out.append(f"SHOT {i + 1} ({each * i:.1f}s to {each * (i + 1):.1f}s){': ' if i == 0 else ', cut to: '}{PANEL[group][k]}.")
     out.append("LIMITS: no on-screen text, labels, subtitles or logos.")
-    return "\n".join(out), 2 * len(keys)
+    return "\n".join(out), total
 
 
 def report(data, clips, proj):
@@ -338,6 +340,7 @@ def main():
     ap.add_argument("cmd", choices=["check", "build", "show", "panel", "board"])
     ap.add_argument("project", nargs="?", help="proje yolu; panel/board için grup adı")
     ap.add_argument("--ids")
+    ap.add_argument("--seconds", type=int, help="board: toplam süre (bazı süreler geçici kapalı olabilir)")
     a = ap.parse_args()
     groups = [g for g in PANEL if not g.startswith("_")]
     if a.cmd in ("panel", "board") and (a.cmd == "board" or a.project) and a.project not in groups:
@@ -347,7 +350,7 @@ def main():
             print(f"{g}: " + ("".join(f"\n  {k:20}{v}" for k, v in PANEL[g].items()) if a.project else ", ".join(PANEL[g])))
         return
     if a.cmd == "board":
-        text, sec = board(a.project, a.ids)
+        text, sec = board(a.project, a.ids, a.seconds)
         print(text)
         print(f"{sec} sn, 480p tahmini {sec * RATE['480p']:.2f} kredi", file=sys.stderr)
         return

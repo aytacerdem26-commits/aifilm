@@ -49,7 +49,8 @@ Tek araç: `python3 scripts/genaipro.py` (`image`: istek başına **1 kredi**, v
      --ref projects/<slug>/refs/_mira_face.png projects/<slug>/refs/_mira_outfit.png \
      --prompt "<sayfa>" --out projects/<slug>/refs/mira.png
    ```
-   Birden çok dosya inerse (`_v1…`) Read ile bak, en iyisini asıl ada kopyala.
+   Her `dance-image` isteği **4 seçenek** indirir (`_v1…_v4`, fiyat aynı): Read ile bak, en iyisini asıl ada
+   kopyala. Yüzde cilt lekesi isteme; model bunu sivilce olarak abartıyor.
    Aynı sahnedeki kişiler orta planda bir bakışta ayrılmalı: saç, boy, sakal ya da ton farkı ver.
    Yeni kıyafet = yeni kıyafet resmi + yeni sayfa (yüz aynı kalır).
 2. Her mekân için **boş** bir genel görünüş (16:9): insan yok, ortada yürünecek açık zemin, kapılar kapalı,
