@@ -62,6 +62,8 @@ prompt'a çevirir. Böylece ses kartı, ışık ve referanslar bütün kliplerde
   ikisini ayrı saniyelere bölersen model önce durur, sonra sebepsiz düşer. Engeli ince ve yerinden oynar yaz
   ("kalın, sabit" kütüğe dönüşür, kişi üstünden aşar), bitiş konumunu söyle ("ayakları hâlâ dalın gerisinde").
   Eldeki eşya kameradan uzak elde olsun, bacakları kapatmasın.
+  Hareketi yapanın **nereye baktığını** da yaz ("gözleri haritada, yanındakinin farkında değil"). Yazmazsan model onu
+  etkilenen kişiye döndürür ve kaza ya da dikkatsizlik bilerek yapılmış gibi durur.
 
 ## `action` nasıl yazılır
 - Hareketle başlar; duruşu (ayakta, oturuyor, yerde) ve yerleşimi ekranın sağı/solu ve sabit
