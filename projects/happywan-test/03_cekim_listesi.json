@@ -6,50 +6,119 @@
   "fps": 24,
   "language": "English",
   "look": {
-    "style": "Live-action film, natural skin with visible pores and small marks, matte real fabrics, muted autumn colors, soft contrast",
-    "lens": "35mm film with fine grain, clean spherical lens, moderate depth of field"
+    "style": "Live-action film, natural skin with visible pores and small marks, matte real fabrics",
+    "camera": "35mm_film",
+    "lens_type": "clean_sharp",
+    "aperture": "f4",
+    "era": "2020s",
+    "genre": "comedy",
+    "tempo": "calm"
   },
   "scenes": {
     "1": {
       "light": "Overcast morning daylight from above, a weak low sun behind the trees on screen left, thin mist between the trunks, the forest floor slightly darker than the path",
-      "crowd": null
+      "crowd": null,
+      "light_preset": null,
+      "palette": "autumn_muted"
     }
   },
   "assets": {
-    "path": { "kind": "location", "name": "the forest path", "file": "refs/path.png",
-      "look": "a narrow dirt path through a pine and beech forest in autumn, orange leaves on both sides" },
-    "ryan": { "kind": "character", "name": "Ryan", "file": "refs/ryan.png",
+    "path": {
+      "kind": "location",
+      "name": "the forest path",
+      "file": "refs/path.png",
+      "look": "a narrow dirt path through a pine and beech forest in autumn, orange leaves on both sides"
+    },
+    "ryan": {
+      "kind": "character",
+      "name": "Ryan",
+      "file": "refs/ryan.png",
       "voice": "a man's voice of about 35, a warm baritone, light American accent",
-      "look": "a 35-year-old man, medium build, short dark brown hair, trimmed dark beard, mustard canvas jacket, dark green sweater, blue jeans, brown boots with red laces, small grey backpack" },
-    "branch": { "kind": "prop", "name": "the branch", "file": null,
-      "look": "one dead fallen branch, wrist-thick, about one and a half meters long, grey-brown bark, lying straight across the path" }
+      "look": "a 35-year-old man, medium build, short dark brown hair, trimmed dark beard, mustard canvas jacket, dark green sweater, blue jeans, brown boots with red laces, small grey backpack"
+    },
+    "branch": {
+      "kind": "prop",
+      "name": "the branch",
+      "file": null,
+      "look": "one dead fallen branch, wrist-thick, about one and a half meters long, grey-brown bark, lying straight across the path"
+    }
   },
   "shots": [
     {
-      "id": "K01", "scene": 1, "video_model": "happywan", "duration_s": 12, "extends": null,
+      "id": "K01",
+      "scene": 1,
+      "video_model": "happywan",
+      "duration_s": 12,
+      "extends": null,
       "description_tr": "Ryan ormanda böbürlenerek yürür, ayağı dala takılır, düşer; yerde kameranın yanına bakıp tek cümle eder.",
       "location": "path",
-      "assets": ["path", "ryan", "branch"],
+      "assets": [
+        "path",
+        "ryan",
+        "branch"
+      ],
       "states": {},
       "cuts": [
-        { "from": 0, "to": 3.6, "size": "medium", "visible": ["ryan"],
-          "camera": "eye level, moving backward ahead of him at walking pace, handheld",
-          "action": "Ryan walks along the middle of the path toward the camera, chin up, one open hand gesturing, his look passing just right of the lens; only the misty path and trees behind him" },
-        { "from": 3.6, "to": 8.0, "size": "full", "visible": ["ryan", "branch"], "impact": true,
-          "camera": "from the side of the path, far enough back to hold the whole body, waist height, tracking sideways with him, handheld",
-          "action": "Ryan walks from screen left to screen right with the branch lying across the path two steps ahead of him. The toe of his boot catches under the branch and stops while his body keeps going; his arms shoot forward, he drops to his knees, then onto both palms, then his chest lands in the leaves; the branch rolls and leaves scatter" },
-        { "from": 8.0, "to": 12.0, "size": "close", "visible": ["ryan"],
-          "camera": "at ground level in front of him, static",
-          "action": "Ryan lies on his stomach in the leaves, one orange leaf stuck in his beard; he lifts his head slowly and his eyes come to rest just left of the lens; only blurred leaves and trunks behind him" }
+        {
+          "from": 0,
+          "to": 3.6,
+          "size": "medium",
+          "visible": [
+            "ryan"
+          ],
+          "camera": "eye level, ahead of him",
+          "action": "Ryan walks along the middle of the path toward the camera, chin up, one open hand gesturing, his look passing just right of the lens; only the misty path and trees behind him",
+          "move": "tracking"
+        },
+        {
+          "from": 3.6,
+          "to": 8.0,
+          "size": "full",
+          "visible": [
+            "ryan",
+            "branch"
+          ],
+          "impact": true,
+          "camera": "from the side of the path, far enough back to hold the whole body, waist height",
+          "action": "Ryan walks from screen left to screen right with the branch lying across the path two steps ahead of him. The toe of his boot catches under the branch and stops while his body keeps going; his arms shoot forward, he drops to his knees, then onto both palms, then his chest lands in the leaves; the branch rolls and leaves scatter",
+          "move": "side_tracking"
+        },
+        {
+          "from": 8.0,
+          "to": 12.0,
+          "size": "close",
+          "visible": [
+            "ryan"
+          ],
+          "camera": "at ground level in front of him",
+          "action": "Ryan lies on his stomach in the leaves, one orange leaf stuck in his beard; he lifts his head slowly and his eyes come to rest just left of the lens; only blurred leaves and trunks behind him",
+          "move": "static"
+        }
       ],
       "lines": [
-        { "cut": 1, "from": 0.5, "to": 3.3, "who": "ryan", "delivery": "relaxed and sure",
-          "text": "Relax. I know this path with my eyes closed." },
-        { "cut": 3, "from": 9.2, "to": 10.4, "who": "ryan", "delivery": "quiet and dry",
-          "text": "You saw nothing." }
+        {
+          "cut": 1,
+          "from": 0.5,
+          "to": 3.3,
+          "who": "ryan",
+          "delivery": "relaxed and sure",
+          "text": "Relax. I know this path with my eyes closed."
+        },
+        {
+          "cut": 3,
+          "from": 9.2,
+          "to": 10.4,
+          "who": "ryan",
+          "delivery": "quiet and dry",
+          "text": "You saw nothing."
+        }
       ],
-      "transition_in": "cut", "clip_volume": 1.0,
-      "video_prompt": "", "clip_file": null, "status": "planned", "notes": ""
+      "transition_in": "cut",
+      "clip_volume": 1.0,
+      "video_prompt": "",
+      "clip_file": null,
+      "status": "planned",
+      "notes": ""
     }
   ]
 }

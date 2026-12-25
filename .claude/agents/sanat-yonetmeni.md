@@ -16,8 +16,11 @@ filmden çıkmış gibi görünmesini sağlamak.
 - **Renk paleti** (4–6 renk, hex ile) ve ışık yaklaşımı
 - **Kamera dili** (lens, derinlik, hareket tercihleri)
 - **STYLE_SUFFIX** — her görsel prompt'unun sonuna eklenecek tek satırlık İngilizce stil ifadesi
-- **HappyWan cümleleri** (İngilizce, yönetmen `look` alanına aynen koyar): tek stil cümlesi, tek lens/film
-  cümlesi. Canlı çekimde `smooth`, `flawless`, `glowing` gibi plastik cilt sözcükleri kullanma.
+- **Sinema paneli seçimleri**: `python3 scripts/cekim.py panel <grup>` ile seçeneklere bak, film için birer
+  anahtar seç ve gerekçesini yaz: `camera`, `lens`, `aperture`, `era`, `genre`, `tempo`; sahne başına `light` ve
+  `palette`. Yönetmen bunları plana aynen koyar. Panelde olmayan bir görünüm gerekiyorsa `scripts/sinema.json`'a
+  yeni anahtar öner: ruh hali değil, ekranda görülen fiziksel sonucu anlatan tek İngilizce cümle.
+- **Stil cümlesi** (İngilizce, `look.style`): malzeme ve cilt. Canlı çekimde `smooth`, `flawless`, `glowing` gibi plastik cilt sözcükleri kullanma.
 - **Kaçınılacaklar** listesi
 - **Karakter kartları** — her karakter için sabit İngilizce tarif bloğu (`CHAR_<AD>`): yüz, saç,
   yaş, vücut, kıyafet, aksesuar. Bu blok bütün prompt'larda kelimesi kelimesine tekrar kullanılır.

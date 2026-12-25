@@ -16,8 +16,12 @@ prompt'a çevirir. Böylece ses kartı, ışık ve referanslar bütün kliplerde
 Şema ve çalışan örnek: `templates/03_cekim_listesi.json`. Prompt'a giren her alan **İngilizce**,
 `description_tr` ve `notes` Türkçe.
 
-- `look`: filmin tek stil ve tek lens/film cümlesi.
-- `scenes.<no>.light`: sahnenin **tek** ışık cümlesi (kaynak, yönü, karanlıkta kalan yer). `crowd`: varsa arka plan insanları.
+- `look`: `style` cümlesi + sanat yönetmeninin panel anahtarları (`camera`, `lens_type`, `aperture`, `era`, `genre`, `tempo`).
+- `scenes.<no>.light`: sahnenin **tek** ışık cümlesi (o mekândaki gerçek kaynak ve yönü). Yanına isteğe bağlı
+  `light_preset` ve `palette` anahtarı. İkisi birbiriyle çelişmesin. `crowd`: varsa arka plan insanları.
+- **Panel** (`python3 scripts/cekim.py panel move|emotion|light|…`): anahtarı sen seçersin, cümleyi betik yazar.
+  Çekimde `move` (tek kamera hareketi) ve `emotion` (`{"nora": "anger"}` → görünen beden diliyle yazılır).
+  `camera` alanına yalnızca kameranın **yerini** yaz, hareketi değil.
 - `assets`: karakter / mekân / eşya. `file` (referans), `voice` (senaristin ses kartı, aynen),
   `look` (referans yoksa sözle tarif). Referansı olan bir şeyi `action` içinde yeniden tarif etme;
   model ikinci bir kopya çizer.
@@ -43,7 +47,8 @@ prompt'a çevirir. Böylece ses kartı, ışık ve referanslar bütün kliplerde
 - 30 saniyeye en çok 15 çekim. Çekim başına en çok iki hareket.
 - Ölçek ve açı birlikte değişsin: aynı kişinin art arda iki çekimi benzer olmasın.
 - 9:16'da kişileri yan yana değil önlü arkalı diz, yüzleri `medium_close` çek. `close`'u güçlü ana sakla.
-- **Kamera:** konuşma sabit; dönüm satırında tek yavaş yaklaşma; bedensel aksiyonda elde. Zoom yok.
+- **Kamera** (`move`): konuşmada `static`; dönüm satırında tek `dolly_in`; bedensel aksiyonda `handheld` ya da
+  `tracking`/`side_tracking`. Zoom yalnızca bilinçli bir efektse.
 - **Güç:** baskın olan hafif alttan, zorda kalan hafif üstten, eşitler göz hizasında.
 - **Tepki:** dinleyenin yüzüne söz bittikten sonra değil, söz sürerken kes. Sessiz tepki sahne başına bir kez.
 - **Düşme, darbe, çarpışma:** hazırlığından beden durana kadar **tek kesintisiz çekim**, `impact: true`,

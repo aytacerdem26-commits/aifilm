@@ -31,7 +31,8 @@ ekibi sırayla çalıştırır, her aşamanın sonunda kullanıcıdan onay alır
   Veo ve Seedance yedek).
 - Filmler **İngilizce** diyaloglu yapılır (brief başka dil istemedikçe).
 - HappyWan prompt'u elle yazılmaz: yönetmen planı JSON'a yazar, `scripts/cekim.py` denetler ve kurar.
-  Hatalı plan üretime gönderilmez.
+  Hatalı plan üretime gönderilmez. Kamera, lens, ışık, tempo, palet ve kamera hareketi `scripts/sinema.json`
+  panelinden anahtarla seçilir.
   API anahtarı `GENAIPRO_API_KEY` ortam değişkeninde ya da `.env`'de; asla commit'lenmez.
 - Kredi harcayan her adımdan önce yapımcı kullanıcıya tahmini maliyeti söyler ve onay alır
   (HappyWan saniye başına 480p 0.21 / 720p 0.43 / 1080p 1.18 kredi; `image` isteği 1 kredi; Voice AI

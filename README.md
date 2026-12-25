@@ -58,7 +58,9 @@ python3 scripts/genaipro.py tts --voice-id <id> --text "..." --out audio/vo_S01.
 
 HappyWan (ana motor): 4–44 sn'lik klip, içinde birden çok çekim ve İngilizce diyalog, 50 görsel referans.
 Yönetmen planı `03_cekim_listesi.json`'a yazar; `cekim.py` süre, replik hızı, kadraj dışı kişi, düşme/darbe
-gibi hataları üretimden önce yakalar ve prompt'u kurar.
+gibi hataları üretimden önce yakalar ve prompt'u kurar. Kamera, lens, diyafram, dönem, tür, tempo, ışık, palet,
+duygu ve kamera hareketi `scripts/sinema.json` panelinden seçilir (`cekim.py panel`); `cekim.py board light`
+seçenekleri tek klipte yan yana sınayan test prompt'u üretir.
 
 Eski Veo yolunun sınırları: Veo yalnızca 16:9 / 9:16, klip ~8 sn (kurguda kırpılır), ayrı dudak senkronu ve müzik
 üretimi yok. Diyaloglar Veo'ya klip içinde ürettirilir ya da V.O. olarak seslendirilir;

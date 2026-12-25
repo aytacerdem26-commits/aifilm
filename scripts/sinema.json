@@ -1,0 +1,109 @@
+{
+  "_not": "Kendi sinema panelimiz. Anahtarı ekip seçer, cekim.py İngilizce cümleyi prompt'a koyar. Cümleler bize ait; Higgsfield'ın gizli metni değildir. Kural: ruh hali değil, ekranda görülen fiziksel sonuç yazılır.",
+  "camera": {
+    "modern": "Shot on a modern large-format digital cinema camera: clean image, no visible grain, wide dynamic range, detail kept in both highlights and shadows",
+    "35mm_film": "Shot on 35mm film stock: fine moving grain, gentle highlight roll-off, slightly lifted shadows, natural skin texture",
+    "8mm_film": "Shot on 8mm home-movie film: coarse dancing grain, soft detail, slight gate weave and exposure flicker, faded color, darker rounded frame corners",
+    "dv_camcorder": "Shot on a consumer DV camcorder: hard video sharpness, clipped white highlights, noisy shadows, slightly smeared motion, automatic exposure that shifts as the light changes"
+  },
+  "lens": {
+    "clean_sharp": "Clean modern spherical lens: crisp edge to edge, straight lines stay straight, no flare, neutral color",
+    "anamorphic": "Anamorphic lens: background highlights stretch into vertical ovals, thin horizontal streaks from bright lamps, slight curve of straight lines near the frame edges",
+    "vintage_anamorphic": "Old anamorphic lens: soft smeared frame edges, strong oval highlights, long horizontal flares, lower contrast, visible bending at the sides",
+    "warm_vintage": "Old spherical lens with warm coating: slightly soft, amber tint in the highlights, low contrast, gentle round flare when a light faces the lens",
+    "halation_vintage": "Old lens and film with halation: a soft red-orange glow bleeds around bright lamps and windows into the dark areas beside them"
+  },
+  "aperture": {
+    "f1.4": "Very shallow depth of field: only the eyes and face are sharp, everything a step behind or in front melts into blur",
+    "f4": "Moderate depth of field: the subject is sharp and the surroundings are soft but recognizable",
+    "f11": "Deep focus: the foreground, the people and the far background are all sharp at the same time"
+  },
+  "tempo": {
+    "chaotic": "The editing is violent and irregular, short shots that cut in the middle of movements",
+    "dynamic": "The editing is brisk, each shot cuts as soon as its action lands",
+    "calm": "The editing is patient, each shot is held long enough to watch it settle",
+    "single": "One continuous unbroken shot from the first frame to the last, no cuts"
+  },
+  "genre": {
+    "drama": "Staged as a drama: natural distances between people, light from one believable source, the camera close and mostly still",
+    "action": "Staged as an action film: bodies always in motion, low and close camera, clear direction of travel, hard contrast",
+    "epic": "Staged as an epic: small people against huge spaces, low camera on the main figure, deep layered backgrounds, grand slow camera moves",
+    "comedy": "Staged as a comedy: wider framing so the whole body and the surroundings are visible, bright even light, still camera that lets the action play out",
+    "horror": "Staged as a horror film: low-placed light, large areas of the frame left black, empty space beside or behind the person, slow creeping camera",
+    "noir": "Staged as a film noir: one hard light, sharp shadow shapes on walls and faces, wet or smoky surfaces, low angles, nearly black backgrounds"
+  },
+  "era": {
+    "1960s": "Period look of the 1960s: saturated reds and teals on slightly faded film, visible grain, hard studio-style key light, everything on screen belongs to the 1960s",
+    "1980s": "Period look of the 1980s: diffused glowing highlights, blue night light against warm lamps, light smoke in the air, everything on screen belongs to the 1980s",
+    "1990s": "Period look of the 1990s: natural contrasty film color, slightly green shadows, warm skin, plain available-light feeling, everything on screen belongs to the 1990s",
+    "2000s": "Period look of the 2000s: strong color grade, bleached highlights, crushed blacks, cool or green tint, everything on screen belongs to the 2000s",
+    "2020s": "Contemporary look of the 2020s: soft natural light, low contrast grade, clean blacks, muted accurate color, everything on screen is present day"
+  },
+  "light": {
+    "silhouette": "The background is bright and the people stand against it as dark shapes, only their outlines readable, no light on their faces",
+    "practicals": "Only lamps, candles, screens or fires that are visible inside the frame light the scene; brightness falls off quickly and everything away from them stays dark",
+    "window": "Daylight enters from one window and fades across the room, bright beside the glass and dim at the far wall",
+    "overhead_fall": "Soft light falls from above and slightly behind, tops of heads and shoulders are bright, eye sockets and fronts of faces stay in shadow",
+    "contre_jour": "The main light is behind the people and shines toward the lens, a warm bright rim runs around hair and shoulders, faces are in open shadow, light haze in the air",
+    "soft_cross": "One large soft light comes from the side at face height, one half of each face is lit and the other half falls into shadow"
+  },
+  "palette": {
+    "cold_steel": "Color: about 60 percent cold desaturated greys, 30 percent steel blue, 10 percent one warm accent",
+    "amber_teal": "Color: about 50 percent deep teal shadows, 40 percent amber light on skin and lamps, 10 percent black",
+    "dusty_ochre": "Color: about 60 percent sand and ochre, 25 percent faded brown, 15 percent pale sky blue",
+    "neon_night": "Color: about 60 percent near-black, 25 percent magenta neon, 15 percent cyan reflections",
+    "green_office": "Color: about 60 percent sickly fluorescent green-white, 30 percent beige, 10 percent grey",
+    "pastel_day": "Color: about 60 percent pale cream, 25 percent soft pink, 15 percent mint, low contrast",
+    "autumn_muted": "Color: about 50 percent muted brown and orange, 35 percent grey-green, 15 percent misty white",
+    "blue_hour": "Color: about 70 percent deep blue dusk, 20 percent violet grey, 10 percent small warm window lights",
+    "crimson_black": "Color: about 65 percent black, 25 percent deep crimson, 10 percent dull gold",
+    "bleached_noon": "Color: about 60 percent overexposed white and cream, 25 percent washed-out blue, 15 percent dry yellow",
+    "forest_deep": "Color: about 60 percent dark green, 25 percent black-brown, 15 percent pale sun yellow",
+    "monochrome": "Color: black and white only, full range from deep black to clean white, silver midtones"
+  },
+  "emotion": {
+    "hope": "the head lifts slightly, the eyes open wider and stay on one point, the shoulders come down",
+    "anger": "the brows pull down and together, the stare does not move, the hands close into fists",
+    "joy": "the cheeks lift, the outer corners of the eyes crease, the whole body loosens",
+    "trust": "the shoulders drop, the hands open, the look stays steady and soft",
+    "fear": "the eyes go wide and fixed, the shoulders rise toward the ears, the weight shifts back onto the rear foot",
+    "surprise": "the brows jump up, the hands stop in mid-movement, the head pulls back a little",
+    "sadness": "the inner brows rise, the eyes drop to the ground and stay there, the hands hang loose",
+    "disgust": "the nose wrinkles, the upper lip lifts on one side, the head turns slightly away"
+  },
+  "move": {
+    "static": "the camera is locked off and does not move",
+    "handheld": "handheld camera with small natural sway and corrections",
+    "dolly_in": "the camera glides slowly forward toward the subject",
+    "dolly_out": "the camera glides slowly backward away from the subject",
+    "truck_left": "the whole camera moves sideways to the left, parallel to the scene",
+    "truck_right": "the whole camera moves sideways to the right, parallel to the scene",
+    "slider_left": "the camera slides a short smooth distance to the left",
+    "slider_right": "the camera slides a short smooth distance to the right",
+    "pan_left": "the camera stays in place and turns to the left",
+    "pan_right": "the camera stays in place and turns to the right",
+    "whip_pan": "the camera turns sideways so fast that the picture smears, then stops sharply on the next subject",
+    "tilt_up": "the camera stays in place and tips upward",
+    "tilt_down": "the camera stays in place and tips downward",
+    "pedestal_up": "the camera rises straight up while staying level",
+    "pedestal_down": "the camera lowers straight down while staying level",
+    "crane_up": "the camera rises high above the scene, looking down as it climbs",
+    "crane_down": "the camera descends from high above to eye level",
+    "tracking": "the camera follows behind or ahead of the subject at the same speed",
+    "side_tracking": "the camera travels beside the subject at the same speed, keeping the whole action in frame",
+    "arc_left": "the camera circles around the subject to the left",
+    "arc_right": "the camera circles around the subject to the right",
+    "slow_zoom_in": "the camera stays in place while the lens slowly narrows onto the subject",
+    "slow_zoom_out": "the camera stays in place while the lens slowly widens to reveal the surroundings",
+    "crush_zoom": "the lens snaps in very fast onto the subject and stops hard",
+    "dolly_zoom": "the camera moves forward while the lens widens, the subject keeps its size and the background stretches away",
+    "rack_focus": "the camera stays still while the focus shifts from the near object to the far one",
+    "pov": "the camera is the eyes of the person, their hands may enter the bottom of the frame",
+    "snorricam": "the camera is fixed to the body of the person and faces them, so the face stays still in frame while the world swings around",
+    "robot_arm": "the camera moves on a precise fast mechanical path, changing height and angle without any shake",
+    "bullet_time": "the action freezes in mid-air while the camera circles around it",
+    "drone_orbit": "an aerial camera circles the subject from above at a constant distance",
+    "aerial_pullback": "an aerial camera flies backward and upward until the subject is small in the landscape",
+    "helicopter": "a high aerial camera flies forward over the landscape with slow heavy movement"
+  }
+}

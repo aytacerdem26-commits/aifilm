@@ -5,6 +5,11 @@ Kullanım:
     python3 scripts/cekim.py check projects/<slug> [--ids K01,K02]   hata/uyarı listesi (hata varsa çıkış 1)
     python3 scripts/cekim.py build projects/<slug> [--ids K01,K02]   check + video_prompt alanlarını yazar
     python3 scripts/cekim.py show  projects/<slug> --ids K01         kurulan prompt'u basar
+    python3 scripts/cekim.py panel [light|lens|move|...]             sinema panelindeki seçenekler
+    python3 scripts/cekim.py board light [--ids a,b]                 seçenekleri yan yana sınayan test prompt'u
+
+Panel (scripts/sinema.json): look.camera/lens_type/aperture/era/genre/tempo, scenes.N.light_preset/palette,
+cuts[].move/emotion. Ekip anahtarı seçer, cümleyi bu betik yazar.
 
 Yönetmen prompt yazmaz; 03_cekim_listesi.json'a yapılandırılmış plan yazar (şema: templates/).
 Her "shots" kaydı bir KLİPTİR (4-44 sn, tek mekân, içinde birden çok "cuts" çekimi).
@@ -31,6 +36,8 @@ SIZES = {"full": "full shot, head to boots inside the frame with space above the
          "insert": "insert shot of the detail",
          "wide": "wide shot of the place"}
 # saniye başına kredi (genaipro, 2026-12); kesin fiyatı üretimden önce genaipro.py söyler
+PANEL = json.loads((Path(__file__).parent / "sinema.json").read_text(encoding="utf-8"))
+LOOK_KEYS = {"camera": "camera", "lens_type": "lens", "aperture": "aperture", "era": "era", "genre": "genre", "tempo": "tempo"}
 RATE = {"480p": 0.215, "720p": 0.429, "1080p": 1.179}
 
 FEELINGS = ("sad angry happy embarrassed scared nervous furious terrified anxious jealous proud ashamed "
@@ -62,6 +69,37 @@ def clips_of(data, ids=None):
     return out
 
 
+def panel(group, key):
+    return PANEL[group][key]
+
+
+def panel_errors(data, s):
+    """Panel anahtarlarının geçerliliği ve planla uyumu."""
+    err, warn = [], []
+    look, scene = data.get("look", {}), data.get("scenes", {}).get(str(s.get("scene")), {})
+    used = [(f"look.{k}", g, look.get(k)) for k, g in LOOK_KEYS.items()]
+    used[-1] = ("tempo", "tempo", s.get("tempo") or look.get("tempo"))
+    used += [("light_preset", "light", scene.get("light_preset")), ("palette", "palette", scene.get("palette"))]
+    for i, c in enumerate(s.get("cuts") or [], 1):
+        used.append((f"çekim {i} move", "move", c.get("move")))
+        used += [(f"çekim {i} emotion", "emotion", v) for v in (c.get("emotion") or {}).values()]
+        if ghost := set(c.get("emotion") or {}) - set(c.get("visible", [])):
+            err.append(f"çekim {i}: emotion verilen {sorted(ghost)} görünmüyor")
+    for where, group, key in used:
+        if key and key not in PANEL[group]:
+            err.append(f"{where}: '{key}' panelde yok ({', '.join(PANEL[group])})")
+    cuts, tempo = s.get("cuts") or [], s.get("tempo") or look.get("tempo")
+    if cuts and isinstance(s.get("duration_s"), int):
+        avg = s["duration_s"] / len(cuts)
+        if tempo == "single" and len(cuts) != 1:
+            err.append(f"tempo 'single' tek çekim ister, {len(cuts)} çekim yazılmış")
+        if tempo == "calm" and avg < 2.5:
+            warn.append(f"tempo 'calm' ama çekim ortalaması {avg:.1f} sn")
+        if tempo == "chaotic" and avg > 2.5:
+            warn.append(f"tempo 'chaotic' ama çekim ortalaması {avg:.1f} sn")
+    return err, warn
+
+
 def names_in(text, assets):
     """Metinde adı geçen karakterlerin kimlikleri."""
     return {k for k, a in assets.items() if a.get("kind") == "character"
@@ -77,6 +115,9 @@ def check_clip(data, s, last_id, proj=None):
         return [f"duration_s tam sayı ve {MIN_S}-{MAX_S} arası olmalı (şu an {dur})"], warn
     if not cuts:
         return ["cuts boş: klibin çekimleri yazılmamış"], warn
+    e, w = panel_errors(data, s)
+    err += e
+    warn += w
     scene = scenes.get(str(s.get("scene")), {})
     if not scene.get("light"):
         err.append(f"scenes[\"{s.get('scene')}\"].light yok: sahnenin tek ışık cümlesi gerekli")
@@ -204,9 +245,15 @@ def build_prompt(data, s):
     out = ["SOUND: no music of any kind. Only the natural sounds of this place"
            + (" and the voices quoted below." if lines else "; nobody speaks in this clip.")]
     out.append(f"LOOK: {look.get('style', 'live-action footage, natural skin with visible pores').rstrip('.')}.")
-    out.append(f"LIGHT, the same in every shot: {scene['light'].rstrip('.')}.")
+    out += [f"{panel(g, look[k])}." for k, g in LOOK_KEYS.items() if look.get(k) and k != "tempo"]
     if look.get("lens"):
         out.append(f"LENS AND FILM: {look['lens'].rstrip('.')}.")
+    preset = f" {panel('light', scene['light_preset'])}." if scene.get("light_preset") else ""
+    out.append(f"LIGHT, the same in every shot: {scene['light'].rstrip('.')}.{preset}")
+    if scene.get("palette"):
+        out.append(f"{panel('palette', scene['palette'])}.")
+    if tempo := s.get("tempo") or look.get("tempo"):
+        out.append(f"{panel('tempo', tempo)}.")
     out.append("REFERENCES:")
     n, states = 0, s.get("states", {})
     for key in s.get("assets", []):
@@ -230,8 +277,11 @@ def build_prompt(data, s):
         out.append(f"BACKGROUND PEOPLE: {scene['crowd'].rstrip('.')}; they stay in their places and never look like a referenced person.")
     heard = set()
     for i, c in enumerate(s["cuts"], 1):
+        move = f"; {panel('move', c['move'])}" if c.get("move") else ""
         row = (f"SHOT {i} ({float(c['from']):.1f}s to {float(c['to']):.1f}s){': ' if i == 1 else ', cut to: '}"
-               f"{SIZES[c['size']]}, {c['camera'].rstrip('.')}. {c['action'].rstrip('.')}.")
+               f"{SIZES[c['size']]}, {c['camera'].rstrip('.')}{move}. {c['action'].rstrip('.')}.")
+        for who, feel in (c.get("emotion") or {}).items():
+            row += f" On {assets[who]['name']}: {panel('emotion', feel)}."
         if c.get("impact"):
             row += " This whole movement plays in one uncut take at real speed, with real weight, until the body is at rest."
         for ln in lines:
@@ -242,6 +292,26 @@ def build_prompt(data, s):
     out.append("LIMITS: no score, no added whooshes or booms, no on-screen text, subtitles or logos. "
                "Each person has two arms and two legs at all times. Nobody speaks or mouths words outside the quoted lines.")
     return "\n".join(out)
+
+
+def board(group, ids=None):
+    """Aynı kişi ve kadraj, her 2 saniyede bir seçenek: panel cümlelerinin gerçekten fark yaratıp yaratmadığını gösterir."""
+    keys = ids.split(",") if ids else list(PANEL[group])
+    if bad := [k for k in keys if k not in PANEL[group]]:
+        sys.exit(f"panelde yok: {bad}")
+    if not 2 <= len(keys) * 2 <= 44:
+        sys.exit("en çok 22 seçenek")
+    out = [f"SOUND: no music, quiet room tone; nobody speaks. A camera test in {len(keys)} shots of exactly two seconds each, "
+           "with hard cuts. The person, clothes, pose, room and framing are identical in every shot; only the one thing "
+           "named in each shot changes.",
+           "PERSON: a 40-year-old woman with short dark hair, plain grey wool sweater, seated at a wooden table, "
+           "hands resting on it, looking just right of the lens.",
+           "PLACE: a small room with one window on screen left, a desk lamp and a candle on the table, a door in the back wall.",
+           "FRAMING in every shot: medium close-up from the chest up, eye level, locked-off camera."]
+    for i, k in enumerate(keys):
+        out.append(f"SHOT {i + 1} ({2 * i}.0s to {2 * i + 2}.0s){': ' if i == 0 else ', cut to: '}{PANEL[group][k]}.")
+    out.append("LIMITS: no on-screen text, labels, subtitles or logos.")
+    return "\n".join(out), 2 * len(keys)
 
 
 def report(data, clips, proj):
@@ -265,10 +335,24 @@ def report(data, clips, proj):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["check", "build", "show"])
-    ap.add_argument("project")
+    ap.add_argument("cmd", choices=["check", "build", "show", "panel", "board"])
+    ap.add_argument("project", nargs="?", help="proje yolu; panel/board için grup adı")
     ap.add_argument("--ids")
     a = ap.parse_args()
+    groups = [g for g in PANEL if not g.startswith("_")]
+    if a.cmd in ("panel", "board") and (a.cmd == "board" or a.project) and a.project not in groups:
+        ap.error(f"grup: {', '.join(groups)}")
+    if a.cmd == "panel":
+        for g in [a.project] if a.project else groups:
+            print(f"{g}: " + ("".join(f"\n  {k:20}{v}" for k, v in PANEL[g].items()) if a.project else ", ".join(PANEL[g])))
+        return
+    if a.cmd == "board":
+        text, sec = board(a.project, a.ids)
+        print(text)
+        print(f"{sec} sn, 480p tahmini {sec * RATE['480p']:.2f} kredi", file=sys.stderr)
+        return
+    if not a.project:
+        ap.error("proje yolu gerekli")
     p, data = load(a.project)
     clips = clips_of(data, a.ids)
     if not clips:

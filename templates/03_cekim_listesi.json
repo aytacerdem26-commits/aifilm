@@ -6,20 +6,47 @@
   "fps": 24,
   "language": "English",
   "look": {
-    "style": "Live-action film, natural skin with visible pores, matte real fabrics, muted cold palette with one warm accent",
-    "lens": "35mm film with fine grain, light anamorphic character with soft oval highlights in the background"
+    "style": "Live-action film, natural skin with visible pores, matte real fabrics",
+    "camera": "35mm_film",
+    "lens_type": "anamorphic",
+    "aperture": "f4",
+    "era": "2020s",
+    "genre": "drama",
+    "tempo": "calm"
   },
   "scenes": {
     "1": {
       "light": "One warm desk lamp on screen left is the only source, it falls on the faces from the side, the far wall and the door stay in deep shadow",
-      "crowd": null
+      "crowd": null,
+      "light_preset": "practicals",
+      "palette": "amber_teal"
     }
   },
   "assets": {
-    "office": { "kind": "location", "name": "the harbor office", "file": "refs/office.png", "look": "a small wooden harbor office at night" },
-    "nora": { "kind": "character", "name": "Nora", "file": "refs/nora.png", "voice": "a woman's voice of about 40, low clear alto, light Irish accent" },
-    "finn": { "kind": "character", "name": "Finn", "file": "refs/finn.png", "voice": "a man's voice of about 25, light tenor, light Irish accent" },
-    "logbook": { "kind": "prop", "name": "the logbook", "file": null, "look": "one thick logbook bound in worn green cloth" }
+    "office": {
+      "kind": "location",
+      "name": "the harbor office",
+      "file": "refs/office.png",
+      "look": "a small wooden harbor office at night"
+    },
+    "nora": {
+      "kind": "character",
+      "name": "Nora",
+      "file": "refs/nora.png",
+      "voice": "a woman's voice of about 40, low clear alto, light Irish accent"
+    },
+    "finn": {
+      "kind": "character",
+      "name": "Finn",
+      "file": "refs/finn.png",
+      "voice": "a man's voice of about 25, light tenor, light Irish accent"
+    },
+    "logbook": {
+      "kind": "prop",
+      "name": "the logbook",
+      "file": null,
+      "look": "one thick logbook bound in worn green cloth"
+    }
   },
   "shots": [
     {
@@ -30,29 +57,106 @@
       "extends": null,
       "description_tr": "Nora defteri masaya vurur ve eksik geceyi sorar; Finn'in gözleri kapıya kaçar.",
       "location": "office",
-      "assets": ["office", "nora", "finn", "logbook"],
-      "states": { "finn": "wet hair and dark wet patches on the shoulders of the coat" },
+      "assets": [
+        "office",
+        "nora",
+        "finn",
+        "logbook"
+      ],
+      "states": {
+        "finn": "wet hair and dark wet patches on the shoulders of the coat"
+      },
       "cuts": [
-        { "from": 0, "to": 2.0, "size": "medium_wide", "visible": ["nora", "finn", "logbook"],
-          "camera": "from the near end of the desk, eye level, static",
-          "action": "Nora, standing on screen left, drops the logbook flat on the desk; Finn stands across the desk on screen right, both hands empty at his sides" },
-        { "from": 2.0, "to": 5.0, "size": "medium_close", "visible": ["nora"],
-          "camera": "three-quarter from across the desk, slightly low, static",
-          "action": "Nora plants one palm on the desk and leans in, her look passing just right of the lens; only the lamp and the dark wall behind her" },
-        { "from": 5.0, "to": 7.6, "size": "close", "visible": ["finn"],
-          "camera": "three-quarter from the lamp side, slightly high, static",
-          "action": "Finn wipes water from his brow with the back of one hand, his eyes drop to the desk and stay there; only the dark door behind him" },
-        { "from": 7.6, "to": 10.4, "size": "medium", "visible": ["nora", "finn"],
-          "camera": "over Finn's soft shoulder in the foreground, eye level, static",
-          "action": "Nora turns the open page toward him with one finger and keeps the finger on it; Finn stands still in the soft foreground" },
-        { "from": 10.4, "to": 14.0, "size": "close", "visible": ["finn"],
-          "camera": "front three-quarter, eye level, slow push in",
-          "action": "Finn lifts his eyes from the page, they move past the lens to the door side and come to rest there; only darkness behind him" }
+        {
+          "from": 0,
+          "to": 2.0,
+          "size": "medium_wide",
+          "visible": [
+            "nora",
+            "finn",
+            "logbook"
+          ],
+          "camera": "from the near end of the desk, eye level",
+          "action": "Nora, standing on screen left, drops the logbook flat on the desk; Finn stands across the desk on screen right, both hands empty at his sides",
+          "move": "static"
+        },
+        {
+          "from": 2.0,
+          "to": 5.0,
+          "size": "medium_close",
+          "visible": [
+            "nora"
+          ],
+          "camera": "three-quarter from across the desk, slightly low",
+          "action": "Nora plants one palm on the desk and leans in, her look passing just right of the lens; only the lamp and the dark wall behind her",
+          "move": "static"
+        },
+        {
+          "from": 5.0,
+          "to": 7.6,
+          "size": "close",
+          "visible": [
+            "finn"
+          ],
+          "camera": "three-quarter from the lamp side, slightly high",
+          "action": "Finn wipes water from his brow with the back of one hand, his eyes drop to the desk and stay there; only the dark door behind him",
+          "move": "static"
+        },
+        {
+          "from": 7.6,
+          "to": 10.4,
+          "size": "medium",
+          "visible": [
+            "nora",
+            "finn"
+          ],
+          "camera": "over Finn's soft shoulder in the foreground, eye level",
+          "action": "Nora turns the open page toward him with one finger and keeps the finger on it; Finn stands still in the soft foreground",
+          "move": "static"
+        },
+        {
+          "from": 10.4,
+          "to": 14.0,
+          "size": "close",
+          "visible": [
+            "finn"
+          ],
+          "camera": "front three-quarter, eye level",
+          "action": "Finn lifts his eyes from the page, they move past the lens to the door side and come to rest there; only darkness behind him",
+          "move": "dolly_in",
+          "emotion": {
+            "finn": "fear"
+          }
+        }
       ],
       "lines": [
-        { "cut": 2, "from": 2.2, "to": 4.7, "who": "nora", "to_whom": "finn", "delivery": "low and exact", "text": "The light was out for eleven minutes." },
-        { "cut": 3, "from": 5.6, "to": 7.0, "who": "finn", "to_whom": "nora", "delivery": "quick and dry", "text": "The storm took it." },
-        { "cut": 4, "from": 8.4, "to": 10.0, "who": "nora", "to_whom": "finn", "delivery": "quiet and close", "text": "There was no storm, Finn." }
+        {
+          "cut": 2,
+          "from": 2.2,
+          "to": 4.7,
+          "who": "nora",
+          "to_whom": "finn",
+          "delivery": "low and exact",
+          "text": "The light was out for eleven minutes."
+        },
+        {
+          "cut": 3,
+          "from": 5.6,
+          "to": 7.0,
+          "who": "finn",
+          "to_whom": "nora",
+          "delivery": "quick and dry",
+          "text": "The storm took it."
+        },
+        {
+          "cut": 4,
+          "from": 8.4,
+          "to": 10.0,
+          "who": "nora",
+          "to_whom": "finn",
+          "delivery": "quiet and close",
+          "text": "There was no storm, Finn."
+        }
       ],
       "transition_in": "fade",
       "clip_volume": 1.0,
