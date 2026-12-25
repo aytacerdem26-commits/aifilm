@@ -12,6 +12,10 @@ Tekil komutlar (sonucu indirir, JSON özet basar):
   ingredients --ref a.png [...] --prompt P --out x.mp4         Veo, referanslardan video
   video/ingredients ... --omni [--omni-duration 4|6|8|10] [--omni-resolution 720p]
                                                     Omni 1.1 (omni_flash), video başına ücretli
+  dance-options                                     Seedance (dance_*) modelleri, süre ve fiyatları (kredisiz)
+  dance  --prompt-file P.txt --duration 10 --resolution 480p --max-credits 500 --out x.mp4
+         [--model dance_2_5] [--ref a.png b.mp4 c.mp3 ...] [--start k.png [--end e.png]]
+                                                    Seedance: 4-30 sn, çok çekimli, sesli; saniye başına ücretli
   voices [--search S] [--language tr] [--gender female]        ElevenLabs ses kataloğu
   voice-design --instructions "..."                 Sirius ses tasarımı önizlemesi (ücretsiz)
   voice-design-save ID --name AD                    Önizlemeyi kaydet → voice_design_id
@@ -89,7 +93,8 @@ def multipart(fields, files):
     return bytes(out), f"multipart/form-data; boundary={boundary}"
 
 
-def request(method, path, *, json_body=None, fields=None, files=None, params=None):
+def request(method, path, *, json_body=None, fields=None, files=None, params=None, retry=True):
+    """retry=False: ücretli isteklerde; yanıt kaybolursa aynı iş ikinci kez başlatılmaz."""
     url = BASE + path
     if params:
         url += "?" + urllib.parse.urlencode({k: v for k, v in params.items() if v is not None})
@@ -109,7 +114,7 @@ def request(method, path, *, json_body=None, fields=None, files=None, params=Non
                 return json.loads(body) if body else {}
         except urllib.error.HTTPError as e:
             text = e.read().decode(errors="replace")
-            if e.code == 429 or e.code >= 500:
+            if retry and (e.code == 429 or e.code >= 500):
                 wait = 2 ** attempt * 5
                 reset = e.headers.get("X-RateLimit-Reset", "")
                 if reset.isdigit():  # epoch saniye ya da kalan saniye olabilir
@@ -119,6 +124,9 @@ def request(method, path, *, json_body=None, fields=None, files=None, params=Non
                 continue
             sys.exit(f"genaipro {method} {path} → HTTP {e.code}: {text}")
         except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError) as e:
+            if not retry:
+                sys.exit(f"genaipro {method} {path}: bağlantı hatası ({e}). İş başlamış olabilir: "
+                         "yeniden göndermeden önce geçmişe ve krediye bakın.")
             print(f"  bağlantı hatası ({e}), tekrar deneniyor…", file=sys.stderr)
             time.sleep(2 ** attempt * 2)
     sys.exit(f"genaipro {method} {path}: tekrar denemeler tükendi")
@@ -226,6 +234,41 @@ def submit_ingredients(prompt, refs, aspect="16:9", n=1, upscale="", omni=None):
                            files=[("reference_images", r) for r in refs[:3]]))
 
 
+def dance_options():
+    return request("GET", "/v2/dance/options")["options"]
+
+
+def dance_upload(paths):
+    """Dosyaları imzalı adreslere yükler, API'nin beklediği anahtarları döndürür (kredisiz)."""
+    if not paths:
+        return []
+    meta = [{"content_type": mimetypes.guess_type(str(p))[0] or "application/octet-stream",
+             "size": Path(p).stat().st_size} for p in paths]
+    ups = request("POST", "/v2/dance/uploads", json_body={"files": meta})["uploads"]
+    if len(ups) != len(paths):
+        sys.exit("dance: yükleme adresi sayısı dosya sayısıyla uyuşmuyor")
+    for p, u in zip(paths, ups):
+        req = urllib.request.Request(u["url"], data=Path(p).read_bytes(), method="PUT",
+                                     headers={"Content-Type": u["content_type"]})
+        urllib.request.urlopen(req, timeout=300).close()
+    return [u["key"] for u in ups]
+
+
+def submit_dance(prompt, model, resolution, duration, aspect, refs=(), start=None, end=None):
+    frames = [f for f in (start, end) if f]
+    keys = dance_upload([*frames, *refs])
+    body = {"model": model, "resolution": resolution, "duration": duration,
+            "aspect_ratio": aspect, "prompt": prompt}
+    if start:
+        body["start_image"] = keys[0]
+    if end:
+        body["end_image"] = keys[1]
+    for ref, key in zip(refs, keys[len(frames):]):
+        kind = (mimetypes.guess_type(str(ref))[0] or "image/").split("/")[0]
+        body.setdefault(f"reference_{kind}s", []).append(key)
+    return task_id(request("POST", "/v2/dance/videos", json_body=body, retry=False))
+
+
 def log_task(task, out):
     """Tamamlanan görevi indirmeden önce kaydeder; indirme düşerse `fetch` ile kurtarılır."""
     log = Path(out).parent / "genaipro_tasks.jsonl"
@@ -256,7 +299,7 @@ def emit(obj):
 
 def cmd_fetch(a):
     """Tamamlanmış bir görevin çıktılarını yeniden indirir (kredi harcamaz)."""
-    kind = "gt-mage" if a.gpt else "veo"
+    kind = "gt-mage" if a.gpt else "dance" if a.dance else "veo"
     t = request("GET", f"/v2/{kind}/tasks/{a.task_id}")
     if t.get("status") != "completed":
         sys.exit(f"görev durumu: {t.get('status')} {t.get('error', '')}")
@@ -289,6 +332,35 @@ def cmd_video(a):
     tid = submit_video(a.prompt, a.start, a.end, a.aspect, a.n, a.upscale, cli_omni(a))
     t = wait_tasks([tid])[tid]
     emit({"task_id": tid, "status": t["status"], "error": t.get("error"),
+          "file_urls": t.get("file_urls", []),
+          "files": save_outputs(t, a.out) if t["status"] == "completed" else []})
+
+
+def cmd_dance_options(a):
+    rows = {}
+    for o in dance_options():
+        if o["duration"]:
+            rows.setdefault((o["model"], o["resolution"]), []).append(o)
+    emit([{"model": m, "resolution": r, "durations": [min(o["duration"] for o in v), max(o["duration"] for o in v)],
+           "credits_per_s": round(v[-1]["price"] / v[-1]["duration"], 1),
+           "in_stock": any(o["in_stock"] for o in v)} for (m, r), v in rows.items()])
+
+
+def cmd_dance(a):
+    prompt = Path(a.prompt_file).read_text(encoding="utf-8").strip() if a.prompt_file else a.prompt
+    opt = next((o for o in dance_options() if (o["model"], o["resolution"], o["duration"])
+                == (a.model, a.resolution, a.duration)), None)
+    if not opt or not opt["in_stock"]:
+        sys.exit(f"{a.model} {a.resolution} {a.duration} sn yok ya da stokta değil (dance-options'a bakın)")
+    if len(prompt) > opt["prompt_max"]:
+        sys.exit(f"prompt {len(prompt)} karakter; sınır {opt['prompt_max']}")
+    if opt["price"] > a.max_credits:
+        sys.exit(f"fiyat {opt['price']} kredi, onaylanan üst sınır {a.max_credits}: gönderilmedi")
+    print(f"  {a.model} {a.resolution} {a.duration} sn: {opt['price']} kredi", file=sys.stderr)
+    tid = submit_dance(prompt, a.model, a.resolution, a.duration, a.aspect, a.ref, a.start, a.end)
+    print(f"  görev {tid} başladı", file=sys.stderr)
+    t = wait_tasks([tid], "dance", timeout=a.timeout)[tid]
+    emit({"task_id": tid, "status": t["status"], "error": t.get("error"), "credits": opt["price"],
           "file_urls": t.get("file_urls", []),
           "files": save_outputs(t, a.out) if t["status"] == "completed" else []})
 
@@ -469,6 +541,7 @@ def main():
     s.add_argument("task_id")
     s.add_argument("--out", required=True)
     s.add_argument("--gpt", action="store_true", help="gt-mage (ChatGPT Image) görevi")
+    s.add_argument("--dance", action="store_true", help="Seedance (dance) görevi")
     s.set_defaults(fn=cmd_fetch)
 
     s = sub.add_parser("image")
@@ -506,6 +579,24 @@ def main():
     s.add_argument("--omni-resolution", default="720p", choices=OMNI_RESOLUTIONS)
     s.add_argument("--out", required=True)
     s.set_defaults(fn=cmd_ingredients)
+
+    sub.add_parser("dance-options").set_defaults(fn=cmd_dance_options)
+
+    s = sub.add_parser("dance", help="Seedance video (saniye başına ücretli)")
+    g = s.add_mutually_exclusive_group(required=True)
+    g.add_argument("--prompt")
+    g.add_argument("--prompt-file")
+    s.add_argument("--model", default="dance_2_5")
+    s.add_argument("--resolution", default="480p")
+    s.add_argument("--duration", type=int, required=True)
+    s.add_argument("--aspect", default="16:9", choices=["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"])
+    s.add_argument("--ref", nargs="*", default=[], help="görsel/video/ses referansları")
+    s.add_argument("--start")
+    s.add_argument("--end")
+    s.add_argument("--max-credits", type=int, required=True, help="onaylanan üst sınır; fiyat aşarsa gönderilmez")
+    s.add_argument("--timeout", type=int, default=1800)
+    s.add_argument("--out", required=True)
+    s.set_defaults(fn=cmd_dance)
 
     s = sub.add_parser("voices")
     for f in ("search", "language", "gender", "age", "accent", "use-case"):
@@ -552,6 +643,8 @@ def main():
         s.set_defaults(fn=fn)
 
     a = ap.parse_args()
+    if a.cmd == "dance" and a.end and not a.start:
+        ap.error("--end için --start gerekli")
     if a.cmd == "tts":
         if a.engine == "labs" and not a.voice_id:
             ap.error("--engine labs için --voice-id gerekli")
