@@ -172,7 +172,8 @@ def check_clip(data, s, last_id, proj=None):
         vis = c.get("visible", [])
         if bad := [v for v in vis if v not in s.get("assets", [])]:
             err.append(f"çekim {i}: visible içinde klibin assets'inde olmayan: {bad}")
-        if ghosts := names_in(act + " " + c.get("camera", ""), assets) - set(vis):
+        seen = {assets[v]["name"] for v in vis if v in assets}  # aynı kişinin başka kostümü "hayalet" sayılmaz
+        if ghosts := {g for g in names_in(act + " " + c.get("camera", ""), assets) - set(vis) if assets[g]["name"] not in seen}:
             err.append(f"çekim {i}: {sorted(ghosts)} görünmüyor ama adı geçiyor; model onu kadraja sokar. "
                        "Adı çıkar, yerine bakış yönünü yaz (ör. 'looking just right of the lens')")
         low = act.lower()
