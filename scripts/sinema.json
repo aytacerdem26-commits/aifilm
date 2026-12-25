@@ -41,10 +41,10 @@
   },
   "light": {
     "silhouette": "The background is bright and the people stand against it as dark shapes, only their outlines readable, no light on their faces",
-    "practicals": "Only lamps, candles, screens or fires that are visible inside the frame light the scene; brightness falls off quickly and everything away from them stays dark",
+    "practicals": "Only lamps, candles, screens or fires that are visible inside the frame light the scene, the nearest one lights one side of the face clearly; brightness falls off quickly and everything away from them stays dark",
     "window": "Daylight enters from one window and fades across the room, bright beside the glass and dim at the far wall",
-    "overhead_fall": "Soft light falls from above and slightly behind, tops of heads and shoulders are bright, eye sockets and fronts of faces stay in shadow",
-    "contre_jour": "The main light is behind the people and shines toward the lens, a warm bright rim runs around hair and shoulders, faces are in open shadow, light haze in the air",
+    "overhead_fall": "Soft light falls from above and slightly behind, tops of heads, noses and shoulders are clearly bright, eye sockets fall into shadow, the rest of the face stays readable",
+    "contre_jour": "The main light is behind the people and shines toward the lens, a warm bright rim runs around hair and shoulders, faces are in soft open shadow with the features still readable, light haze in the air",
     "soft_cross": "One large soft light comes from the side at face height, one half of each face is lit and the other half falls into shadow"
   },
   "palette": {
