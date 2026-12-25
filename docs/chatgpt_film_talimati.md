@@ -66,6 +66,8 @@ Görüntüyü ya da videoyu kendin ürettiğini söyleme; ben başka bir sitede 
 - Yönü ekranın sağı/solu ve sabit nesnelerle ver, karakterin kendi sağı/soluyla değil.
 - **Düşme, darbe, çarpışma:** hazırlıktan beden durana kadar tek kesintisiz çekim, 2–4.5 sn, klibin ortasında.
   Hangi ayak neye takılıyor, beden hangi sırayla yere geliyor: yaz.
+  Sebep ile sonucu aynı cümlede yaz, ayrı saniyelere bölme (bölünürse kişi önce durur, sonra sebepsiz düşer).
+  Engel ince ve yerinden oynar olsun; bitişte ayakların engelin gerisinde kaldığını söyle; eldeki eşya bacakları kapatmasın.
 
 **Replik kuralları:**
 - Pencere = kelime / 3 sn, en çok 0.5 sn fazlası. Boşluğu model uydurma sözle doldurur.

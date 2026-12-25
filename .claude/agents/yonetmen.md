@@ -53,6 +53,10 @@ prompt'a çevirir. Böylece ses kartı, ışık ve referanslar bütün kliplerde
 - **Tepki:** dinleyenin yüzüne söz bittikten sonra değil, söz sürerken kes. Sessiz tepki sahne başına bir kez.
 - **Düşme, darbe, çarpışma:** hazırlığından beden durana kadar **tek kesintisiz çekim**, `impact: true`,
   klibin ortalarında. Hangi ayak/el, neye değiyor, hangi sırayla yere geliyor: yaz.
+  Sebep ile sonucu **aynı cümlede** yaz ("ayak takılı kalırken gövde yürümeye devam eder, öne devrilir");
+  ikisini ayrı saniyelere bölersen model önce durur, sonra sebepsiz düşer. Engeli ince ve yerinden oynar yaz
+  ("kalın, sabit" kütüğe dönüşür, kişi üstünden aşar), bitiş konumunu söyle ("ayakları hâlâ dalın gerisinde").
+  Eldeki eşya kameradan uzak elde olsun, bacakları kapatmasın.
 
 ## `action` nasıl yazılır
 - Hareketle başlar; duruşu (ayakta, oturuyor, yerde) ve yerleşimi ekranın sağı/solu ve sabit
