@@ -29,7 +29,7 @@ LINE_DELAY = 1.0              # replik, çekiminin başından en geç bu kadar s
 TAIL_S, FINAL_TAIL_S = 1.0, 3.0
 CUT_MIN, IMPACT_MIN = 1.2, 1.5
 EXTEND_TAIL_S = 5             # uzatmada önceki klipten referans verilen son saniyeler
-SIZES = {"full": "full shot, head to boots inside the frame with space above the head",
+SIZES = {"full": "full shot, head to feet inside the frame with space above the head",
          "medium_wide": "medium wide shot, framed from mid-thigh up",
          "medium": "medium shot, framed from the waist up",
          "medium_close": "medium close-up, framed from the chest up",
