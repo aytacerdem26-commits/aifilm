@@ -40,6 +40,8 @@ maliyet tahmini verir.
 Tek bir ekip üyesini de doğrudan çağırabilirsin: *"yonetmen agent'ı ile deniz-feneri
 projesinin S04–S06 çekimlerini yeniden planla"*.
 
+**Codex ile:** repo açılınca `AGENTS.md` otomatik okunur; aynı kurallar ve betikler geçerlidir.
+
 ## genaipro istemcisi
 
 Tüm üretim `scripts/genaipro.py` üzerinden (yalnızca Python standart kütüphanesi):
