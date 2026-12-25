@@ -611,7 +611,7 @@ def cmd_happywan(a):
         sys.exit("planda hata var: gönderilmedi")
     refs, total, options = {}, 0.0, {}
     for s in ready:
-        files = [proj / data["assets"][k]["file"] for k in s.get("assets", []) if data["assets"][k].get("file")]
+        files = [proj / f for f in cekim.ref_files(data, s)]
         if missing := [str(f) for f in files if not f.exists()]:
             sys.exit(f"{s['id']}: referans dosyası yok: {missing}")
         if s.get("extends"):

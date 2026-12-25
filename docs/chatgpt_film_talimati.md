@@ -36,6 +36,9 @@ Görüntüyü ya da videoyu kendin ürettiğini söyleme; ben başka bir sitede 
 - Duygu adı yazma; görüneni yaz ("gözleri mektuba iniyor ve orada kalıyor").
 - Her karaktere tek cümlelik İngilizce **ses kartı** ver ve hiç değiştirme:
   `a woman's voice of about 40, low clear alto, light Irish accent`.
+- Karakterin onaylı ses kaydı varsa onu da yükle ve görevini yaz: `@Audio1 is a voice reference for Nora: take only the
+  timbre, age and accent. Never play the recording or repeat its words.`
+- Bir karakterin yüzü ve kıyafeti ayrı görsellerdeyse her görsele tek görev ver ve ikisinin aynı kişi olduğunu söyle.
 - Kalıcı durumları takip et: yara, ıslak saç, elde tutulan eşya.
 - **Süre hesabı:** kelime sayısı / 3 + replik başına 0.3 sn. En hızlısı saniyede 3.7 kelime. Sığmıyorsa sözü
   hızlandırma, sahneyi kısalt.

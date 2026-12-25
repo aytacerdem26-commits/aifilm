@@ -25,6 +25,11 @@ prompt'a çevirir. Böylece ses kartı, ışık ve referanslar bütün kliplerde
 - `assets`: karakter / mekân / eşya. `file` (referans), `voice` (senaristin ses kartı, aynen),
   `look` (referans yoksa sözle tarif). Referansı olan bir şeyi `action` içinde yeniden tarif etme;
   model ikinci bir kopya çizer.
+  - Yüz ve kıyafet ayrı görsellerdeyse `file` yerine `refs: [{"file": …, "use": …}]` yaz; her görsele **tek görev** ver
+    (`"use": "her face, hair and mask"`, `"use": "her clothes and slippers; no face is shown here"`).
+  - `voice_file`: karakterin onaylı ses kaydı (tek kişi, temiz, 3-10 sn). Yalnız bu klipte konuşanınki yüklenir ve
+    yalnızca ses rengi alınır. Ses kartını (`voice`) yine yaz.
+  - Boyları farklı kişiler aynı karedeyse boy kartını `kind: "scale"` olarak ekle.
 - `shots[]`: her kayıt bir **klip** (`K01`, `K02`…), `video_model: "happywan"`, `duration_s` tam sayı.
   - `assets`: bu klipte **görünenler**; sırası `@Image1, @Image2…` sırasıdır (önce mekân).
   - `states`: resimde olmayan durum (`"daniel": "a cut above the left eyebrow"`).

@@ -22,7 +22,7 @@ from pathlib import Path
 
 MIN_S, MAX_S = 4, 44          # yöntem sınırı (modelin kendi sınırı 2-45)
 MAX_PROMPT = 20000            # genaipro happywanx prompt_max
-MAX_REFS = 50
+MAX_REFS, MAX_AUDIO = 50, 10
 WPS_MAX, WPS = 3.7, 3.0       # İngilizce: en hızlı ve planlama hızı (kelime/sn)
 LINE_SLACK = 0.5              # replik penceresinde izin verilen fazla süre
 LINE_DELAY = 1.0              # replik, çekiminin başından en geç bu kadar sonra başlar
@@ -68,6 +68,24 @@ def clips_of(data, ids=None):
     if want and (missing := want - {s["id"] for s in out}):
         sys.exit(f"HappyWan klibi değil ya da yok: {', '.join(sorted(missing))}")
     return out
+
+
+def image_refs(a):
+    """[(dosya, görev)] — tek görsel `file` ile, birden çok görsel `refs: [{file, use}]` ile verilir."""
+    if a.get("refs"):
+        return [(x.get("file"), x.get("use")) for x in a["refs"]]
+    return [(a["file"], None)] if a.get("file") else []
+
+
+def audio_refs(data, s):
+    """Bu klipte konuşan ve ses dosyası olan karakterler, ilk konuşma sırasıyla."""
+    who = dict.fromkeys(ln.get("who") for ln in s.get("lines") or [])
+    return [(k, data["assets"][k]["voice_file"]) for k in who if data.get("assets", {}).get(k, {}).get("voice_file")]
+
+
+def ref_files(data, s):
+    """Yükleme sırasıyla bütün referans dosyaları: önce görseller (@Image1…), sonra sesler (@Audio1…)."""
+    return [f for k in s.get("assets", []) for f, _ in image_refs(data["assets"][k])] + [f for _, f in audio_refs(data, s)]
 
 
 def panel(group, key):
@@ -126,12 +144,17 @@ def check_clip(data, s, last_id, proj=None):
     if unknown:
         return err + [f"assets'te tanımsız: {unknown}"], warn
     for a in s.get("assets", []):
-        if not assets[a].get("file") and not assets[a].get("look"):
-            err.append(f"{a}: ne file (referans) ne look (sözle tarif) var")
-        elif proj and assets[a].get("file") and not (proj / assets[a]["file"]).exists():
-            warn.append(f"{a}: {assets[a]['file']} henüz yok (üretimden önce gerekli)")
-    if sum(1 for a in s.get("assets", []) if assets[a].get("file")) > MAX_REFS:
+        imgs = image_refs(assets[a])
+        if not imgs and not assets[a].get("look"):
+            err.append(f"{a}: ne file/refs (referans) ne look (sözle tarif) var")
+        if assets[a].get("refs") and not all(f and use for f, use in imgs):
+            err.append(f"{a}: refs içindeki her görselin file ve use (tek görevi) alanı dolu olmalı")
+    if proj:
+        warn += [f"{f} henüz yok (üretimden önce gerekli)" for f in ref_files(data, s) if f and not (proj / f).exists()]
+    if sum(len(image_refs(assets[a])) for a in s.get("assets", [])) > MAX_REFS:
         err.append(f"{MAX_REFS}'den fazla görsel referans")
+    if len(audio_refs(data, s)) > MAX_AUDIO:
+        err.append(f"{MAX_AUDIO}'dan fazla ses referansı")
 
     # çekimler
     t = 0.0
@@ -183,8 +206,8 @@ def check_clip(data, s, last_id, proj=None):
     for j, ln in enumerate(lines, 1):
         a, b, n = float(ln["from"]), float(ln["to"]), len(words(ln["text"]))
         who = ln.get("who")
-        if who not in assets or not assets[who].get("voice"):
-            err.append(f"replik {j}: '{who}' için assets içinde voice (ses kartı) yok")
+        if who not in assets or not (assets[who].get("voice") or assets[who].get("voice_file")):
+            err.append(f"replik {j}: '{who}' için assets içinde voice (ses kartı) ya da voice_file (ses kaydı) yok")
         if '"' in ln["text"]:
             err.append(f"replik {j}: metinde çift tırnak olamaz")
         if not 1 <= int(ln.get("cut", 0)) <= len(cuts):
@@ -229,14 +252,15 @@ def check_clip(data, s, last_id, proj=None):
     return err, warn
 
 
-def spoken(ln, assets, first):
+def spoken(ln, assets, first, tag=None):
     a = assets[ln["who"]]
     name, mode = a["name"], ln.get("mode", "on_screen")
     to = f" to {assets[ln['to_whom']]['name']}" if ln.get("to_whom") in assets else ""
     head = {"on_screen": f"{name} says{to}", "off_screen": f"The voice of {name}, not seen in this shot, says{to}",
             "thought": f"The inner voice of {name} is heard while the lips stay still",
             "narration": f"A narrator voice-over by {name} is heard, nobody on screen speaks it"}[mode]
-    voice = f", in {a['voice']}" if first or mode != "on_screen" else ""
+    card = ", ".join(x for x in (f"the voice of {tag}" if tag else None, a.get("voice")) if x)
+    voice = f", in {card}" if first or mode != "on_screen" else ""
     how = f", {ln['delivery']}" if ln.get("delivery") else ""
     return f"{head}{voice}{how} ({float(ln['from']):.1f}s to {float(ln['to']):.1f}s): \"{ln['text'].strip()}\""
 
@@ -263,17 +287,32 @@ def build_prompt(data, s):
     for key in s.get("assets", []):
         a = assets[key]
         extra = f" In this clip also: {states[key].rstrip('.')}." if states.get(key) else ""
-        if a.get("file"):
+        if a.get("refs"):
+            tags = []
+            for _, use in image_refs(a):
+                n += 1
+                tags.append(f"@Image{n}")
+                out.append(f"@Image{n} is {a['name']} ({a['kind']}): use it only for {use.rstrip('.')}.")
+            one = "one single person, never duplicated" if a["kind"] == "character" else "one and the same " + a["kind"]
+            out.append(f"{' and '.join(tags)} show {one}; a panel or reference sheet never appears on screen.{extra}")
+        elif a.get("file"):
             n += 1
             keep = {"character": "Keep the face, hair, build and clothes exactly as shown; one single person, never duplicated.",
                     "location": "Keep its layout, materials and landmarks exactly as shown.",
-                    "prop": "Keep its shape, material and size exactly as shown."}[a["kind"]]
+                    "prop": "Keep its shape, material and size exactly as shown.",
+                    "scale": "Use it only for the relative heights and builds of these people, not for clothes, shoes, "
+                             "faces or placement; they are not extra people."}[a["kind"]]
             out.append(f"@Image{n} is {a['name']} ({a['kind']}). {keep}{extra}")
         else:
             out.append(f"{a['name'][0].upper() + a['name'][1:]} ({a['kind']}, no picture): {a['look'].rstrip('.')}.{extra}")
     if s.get("extends"):
         out.append("@Video1 is the moment just before this clip. Continue from its last frame with the same people, "
                    "places, postures and light; do not replay anything from it.")
+    tags = {}
+    for i, (k, _) in enumerate(audio_refs(data, s), 1):
+        tags[k] = f"@Audio{i}"
+        out.append(f"@Audio{i} is a voice reference for {assets[k]['name']}: take only the timbre, age and accent of the voice. "
+                   "Never play the recording or repeat its words, mood or room sound.")
     if lines:
         out.append(f"SPEECH: all speech is in {lang}. Only the words inside double quotation marks are spoken aloud, "
                    "once each, at their own seconds; every other word here is silent direction.")
@@ -290,7 +329,7 @@ def build_prompt(data, s):
             row += " This whole movement plays in one uncut take at real speed, with real weight, until the body is at rest."
         for ln in lines:
             if int(ln["cut"]) == i:
-                row += " " + spoken(ln, assets, ln["who"] not in heard)
+                row += " " + spoken(ln, assets, ln["who"] not in heard, tags.get(ln["who"]))
                 heard.add(ln["who"])
         out.append(row)
     out.append("LIMITS: no score, no added whooshes or booms, no on-screen text, subtitles or logos. "

@@ -33,7 +33,8 @@
       "kind": "character",
       "name": "Nora",
       "file": "refs/nora.png",
-      "voice": "a woman's voice of about 40, low clear alto, light Irish accent"
+      "voice": "a woman's voice of about 40, low clear alto, light Irish accent",
+      "voice_file": null
     },
     "finn": {
       "kind": "character",
