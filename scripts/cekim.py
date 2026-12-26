@@ -39,7 +39,7 @@ SIZES = {"full": "full shot, head to feet inside the frame with space above the 
 # saniye başına kredi (genaipro, 2026-12); kesin fiyatı üretimden önce genaipro.py söyler
 PANEL = json.loads((Path(__file__).parent / "sinema.json").read_text(encoding="utf-8"))
 LOOK_KEYS = {"camera": "camera", "lens_type": "lens", "aperture": "aperture", "era": "era", "genre": "genre", "tempo": "tempo"}
-RATE = {"480p": 0.215, "720p": 0.429, "1080p": 1.179}
+RATE = {"480p": 0.322, "720p": 0.643, "1080p": 1.769}  # 2026-12-26; bir gün önce 0.215 / 0.429 / 1.179 idi
 
 FEELINGS = ("sad angry happy embarrassed scared nervous furious terrified anxious jealous proud ashamed "
             "desperate confused relieved worried joyful heartbroken").split()
