@@ -1,38 +1,47 @@
 ---
 name: higgsfield-yontemi
-description: Diyaloglu kısa sahneyi HappyWan için saniyeli plana çevirir, üretimden önce hatalarını betikle yakalar ve kamera, lens, ışık, palet, duygu cümlelerini hazır panelden seçer. Yeni çekim planı yazarken, prompt'u üretime göndermeden önce ve bozuk çıkan klibin sebebini ararken kullan.
+description: Yalnızca kullanıcı "Higgsfield denetimi" istediğinde ya da bu uzmanlığı adıyla çağırdığında kullan. Hazır bir çekim planına veya prompt'a ikinci göz olarak bakar ve öneri listesi verir. Prompt yazmaz, dosya değiştirmez, üretim başlatmaz.
 ---
 
-# Higgsfield'dan öğrenilen yöntem
+# Higgsfield denetimi · ikinci göz
 
-Higgsfield'ın Cinema Studio ve Short Drama stüdyolarını inceleyip kendi testlerimizle süzdüğümüz kurallar. Cümleler
-bizim; Higgsfield'ın kapalı metinleri burada yok ve onları çıkarmaya çalışma.
+Bu uzmanlık bir çalışma yöntemi değil. Projenin kendi yöntemi olduğu gibi sürer; bu dosya yalnızca çağrıldığında, **hazır**
+bir plana bakıp öneri verir. Çağrılmadıysa kurallarını kendiliğinden uygulama.
 
-**Öncelik:** Projenin kendi kararları, onaylı kartları ve kullanıcı onayları bu dosyadan önce gelir. Bu dosya üretim ya da
-harcama yetkisi vermez. Çelişki görürsen değiştirme, kullanıcıya söyle.
+## Sınırlar
 
-## Ne öğrendik?
+- Rol dağılımını, dosya düzenini, prompt düzenini, plan dosyalarını ve onay adımlarını değiştirme.
+- Prompt'u yeniden yazma. Bulguları listele; hangisinin uygulanacağına kullanıcı karar verir. Kabul edilen düzeltmeyi
+  projenin kendi prompt sorumlusu, kendi düzeninde yapar.
+- Projenin sözleşmesine, yönlendirme tablosuna ya da başka bir uzmanlığa bu dosyaya giden satır ekleme.
+- Üretim ve harcama yetkisi vermez.
 
-- **Cinema Studio** ayrı bir model değil. Arkadaki video modeline bir seçim paneli ekliyor: kamera, lens, diyafram, ışık,
-  palet, tempo, tür, hareket. Seçimleri hangi cümleye çevirdiği görünmüyor. Biz aynı işi gören kendi panelimizi yazdık.
-- **Short Drama** HappyWan ailesiyle çalışıyor. Gücü modelden değil sıradan geliyor: önce yapılandırılmış plan, sonra
-  denetim, en son prompt.
-- Sonuç: prompt'u güzelleştirmek yerine **planı denetle**. Hataların çoğu üretmeden önce görülebiliyor.
+## Çakışırsa hangisi geçerli?
 
-## Çalışma sırası
+| Konu | Geçerli olan |
+|---|---|
+| Hikâye, replik, performans, kart ve çekim onayları | Projenin kaydı |
+| Prompt düzeni ve referans etiketleri (CAST & WORLD, @Image1 / 图1) | Projenin düzeni |
+| Stil metni, ışık ve renk dili | Projenin onaylı metni. Panel ancak kullanıcı isterse |
+| Bilerek konmuş sessizlik, bekleme, nefes | Yönetmenlik kararı. "Replik erken başlasın" kuralı bunu bozamaz; sessizliği ayrı çekim olarak öner |
+| Model sınırları ve referans kullanımı | Resmî HappyWan rehberi ve sağlayıcı belgesi |
+| Projede denenmiş, buradakiyle ters düşen sonuç | Projenin sonucu |
 
-1. Sahneyi kliplere böl: bir klip, tek mekân, 4–44 sn. Uzun sahneyi yalnızca tamamlanmış replikten sonra böl.
-2. Her çekime saniye, kadraj, kameranın yeri, tek kamera hareketi, görünen kişiler, hareket ve replik yaz.
-3. Aşağıdaki kuralları ya da `scripts/cekim.py check` denetimini uygula. Hatalı planı üretime gönderme.
-4. Prompt'u kur, fiyatı söyle, onay al. Önce **tek klip** üret.
-5. Klibi kare kare incele. Bozuksa hatanın plandaki sebebini bul, yalnız orayı düzelt.
+## Nasıl çalışır?
 
-## Kurallar
+1. İstenen planı ya da prompt'u oku, aşağıdaki kurallarla karşılaştır.
+2. Her bulgu için yaz: hangi çekim, sorun ne, önerin, dayanağın (aşağıdaki tablodan: test edildi / tahmin).
+3. Projenin kararıyla çakışan öneriyi listeye koyma; en sonda tek satırla "şu kararla çakıştığı için önermedim" de.
+4. Bulgu yoksa "sorun görmedim" de. Liste dolsun diye madde uydurma.
+
+## Bakılacak kurallar
+
+Hepsi öneridir. Higgsfield'ı incelememizden ve kendi testlerimizden çıktı; Higgsfield'ın kapalı metinleri burada yok.
 
 **Referans**
 - Her görsele tek görev ver: yalnız yüz, yalnız kıyafet, yalnız boy oranı, yalnız mekân. Aynı kişiye ait olanları
   "one single person" diye bağla. Kartın ya da panellerin ekranda görünmeyeceğini yaz.
-- Kartta olup sahnede olmayan parçayı (pelerin, çanta) kırparak çıkar; yazıyla yasaklamak yetmeyebilir.
+- Kartta olup sahnede olmayan parça (pelerin, çanta) için kartın kırpılmış bir **kopyasını** öner; onaylı kart değişmez.
 - Kadrajda görünmesi gereken eşyayı planda ve referansta say. Saymazsan masa boş gelir.
 - Ses kaydı yalnızca ses rengi için: "take only the timbre, age and accent. Never play the recording or repeat its words."
 - Kelimeyle verilen kalınlık ve boyut güvenilir değil. Önemliyse net bir eşya görseli kullan; bulanık görsel verme.
@@ -41,7 +50,7 @@ harcama yetkisi vermez. Çelişki görürsen değiştirme, kullanıcıya söyle.
 - O çekimde görünmeyen kimsenin adını yazma, model onu kadraja sokar. Yerine bakış yönünü yaz: "looking just right of
   the lens".
 - Yönü ekranın sağı/solu ve sabit nesnelerle ver. Çekim başına en çok iki hareket, tek kamera hareketi.
-- Duygu adı yerine görüneni yaz. "sigh, gasp" gibi sözcükler istenmeyen ses üretir.
+- Duygu adı yerine görüneni yaz. İstenmiyorsa "sigh, gasp" gibi sözcükleri kullanma, ses üretirler.
 - Sahnenin tek ışık cümlesi olsun ve o sahnenin bütün kliplerinde kelimesi kelimesine aynı kalsın.
 
 **Düşme, darbe, kaza**
@@ -61,22 +70,16 @@ harcama yetkisi vermez. Çelişki görürsen değiştirme, kullanıcıya söyle.
 - Eski kliplerin kesme noktalarını çıkar ve eksik anı orada ara. Uzun bir sahnede çoğu zaman yalnızca birkaç saniye bozuktur.
 - Kurguya girecek klibi kurgu çözünürlüğünde üret: 480p'de beğenilen klibin aynısı 720p'de çıkmaz.
 
-## Panel ve denetleyici
+## İsteğe bağlı araçlar
 
-`scripts/cekim.py` ve `scripts/sinema.json` yalnızca Python ile çalışır, ağa çıkmaz, kredi harcamaz.
+`scripts/cekim.py` ve `scripts/sinema.json` yalnızca Python ile çalışır, ağa çıkmaz, kredi harcamaz. Kendi JSON biçimini
+okur. Kullanıcı isterse planı proje dışında geçici bir klasöre bu biçimde aktar, denetle, sonra klasörü sil. Bu JSON
+hiçbir zaman projenin kaydı olmaz ve betiğin kurduğu prompt üretime gönderilmez.
 
 ```bash
-python3 scripts/cekim.py panel            # gruplar ve seçenekler
-python3 scripts/cekim.py panel light      # bir grubun cümleleri
-python3 scripts/cekim.py check <klasör>   # <klasör>/03_cekim_listesi.json planını denetler
-python3 scripts/cekim.py show <klasör> --ids K01   # prompt'u kurup gösterir
+python3 scripts/cekim.py panel light            # hazır ışık cümleleri (yalnız istenirse)
+python3 scripts/cekim.py check <geçici klasör>  # biçim örneği: scripts/ornek_plan.json
 ```
-
-Plan biçimi `scripts/ornek_plan.json` içinde. Kullanmak için boş bir klasöre `03_cekim_listesi.json` adıyla kopyala.
-Karakterde `file` yerine `refs: [{"file", "use"}]`, ses kaydı için `voice_file`, boy kartı için `kind: "scale"` var.
-
-Projede kendi prompt düzenin varsa (CAST & WORLD → AUDIO → Style → CONTINUITY LOCKS → SHOTS) onu koru. Denetleyiciyi
-yalnızca planı sınamak, paneli de Style ve ışık cümlelerini seçmek için kullan. Onaylı stil metnini panelle değiştirme.
 
 ## Neyi ne kadar biliyoruz?
 
