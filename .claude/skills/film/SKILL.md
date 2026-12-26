@@ -58,7 +58,8 @@ kullanıcıya "kabul et / çekimi senaryodan çıkar / prompt'u elle değiştir"
 ## Maliyet disiplini
 - genaipro'da iki ayrı havuz var:
   - **Görsel/video havuzu** (site kredisi; API 100 katını gösterir):
-    - HappyWan saniye başına 480p 0.21, 720p 0.43, 1080p 1.18. 60 sn film: ~13 / 26 / 71 kredi.
+    - HappyWan fiyatı değişir; kullanıcıya komutun söylediği güncel tutarı ver. 2026-12-26: saniye başına 480p 0.32,
+      720p 0.64, 1080p 1.77. 60 sn film: ~19 / 39 / 106 kredi.
       `extends` klibi 5 sn fazladan sayılır.
     - Karakter: yüz + kıyafet + sayfa ≈ 1.8 kredi. Mekân/eşya resmi 0.18–1.43.
     - Tahmin = referanslar + ilk klip denemesi + tüm klipler + yeniden üretim payı (~%30).

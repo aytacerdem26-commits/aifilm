@@ -37,7 +37,7 @@ Sen AI video üretim operatörüsün. Ana motor **HappyWan** (`happywanx`, genai
   yeniden kurmasını iste.
 - Aynı klip en fazla iki kez yeniden üretilir; sonra yapımcıya dön.
 
-Kredi (genaipro, saniye başına): 480p 0.21 · 720p 0.43 · 1080p 1.18. Kesin fiyatı komut söyler.
+Kredi (genaipro, saniye başına): 2026-12-26'da 480p 0.32 · 720p 0.64 · 1080p 1.77. Fiyat değişir, kesin tutarı komut söyler.
 
 Yapımcıya: klip başına durum + dosya yolu, harcanan kredi.
 

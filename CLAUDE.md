@@ -35,7 +35,7 @@ ekibi sırayla çalıştırır, her aşamanın sonunda kullanıcıdan onay alır
   panelinden anahtarla seçilir.
   API anahtarı `GENAIPRO_API_KEY` ortam değişkeninde ya da `.env`'de; asla commit'lenmez.
 - Kredi harcayan her adımdan önce yapımcı kullanıcıya tahmini maliyeti söyler ve onay alır
-  (HappyWan saniye başına 480p 0.21 / 720p 0.43 / 1080p 1.18 kredi; `image` isteği 1 kredi; Voice AI
+  (HappyWan fiyatı değişir, kesin tutarı komut söyler; 2026-12-26'da saniye başına 480p 0.32 / 720p 0.64 / 1080p 1.77 kredi; `image` isteği 1 kredi; Voice AI
   karakter başına). API sayıları kredinin 100 katıdır; komut çıktıları site kredisidir. Onaylanan tutar
   `--max-credits` ile verilir.
 - Model prompt'ları **İngilizce**, ekip içi dokümanlar **Türkçe** yazılır.
