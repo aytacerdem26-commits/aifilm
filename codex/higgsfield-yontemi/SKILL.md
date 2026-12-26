@@ -87,6 +87,8 @@ python3 scripts/cekim.py check <geçici klasör>  # biçim örneği: scripts/orn
 |---|---|
 | Sebep ve sonuç tek cümlede | 2 test tuttu (dala takılma), 1 test tuttu (yumruk ve uyanma); saniyelere bölünen 3 klip tutmadı, 1 klip (yaprak altındaki çukur) tuttu. Güçlü eğilim, kesin kural değil |
 | Bakış yazılmazsa etkilenene döner | 1 klipte görüldü |
+| Boy farkı: Higgsfield yalnız yazar, boy kartı kullanmaz | Tek testte boy kartı + santimetre (0.77) yalnız yazıdan (0.68) hedefe (0.83) daha yakın. Kart kalsın |
+| Ses kaydı referansı | Higgsfield'da yok; HappyWan rehberinden. Sesle ilgili sonuç henüz ölçülmedi |
 | Repliğin sona kayması | 2 klipte görüldü (2.6 sn ve ~0.7 sn) |
 | Kesmelerin planlanan saniyeye uyması | 3 klipte en çok ~0.1 sn sapma |
 | Karttaki pelerinin sahneye sızması | 1 klipte görüldü; sebebin kart olduğu tahmin |
