@@ -271,8 +271,12 @@ def build_prompt(data, s):
     assets, look = data.get("assets", {}), data.get("look", {})
     scene = data.get("scenes", {}).get(str(s.get("scene")), {})
     lines, lang = s.get("lines") or [], data.get("language", "English")
-    out = ["SOUND: no music of any kind. Only the natural sounds of this place"
-           + (" and the voices quoted below." if lines else "; nobody speaks in this clip.")]
+    if s.get("music"):  # müziği model sahneyle birlikte üretir; nerede girip nerede sustuğu yazılır
+        out = ["SOUND: the natural sounds of this place" + (", the voices quoted below" if lines else "; nobody speaks in this clip")
+               + f", and an original instrumental film score: {s['music'].rstrip('.')}. The voices always stay clearly above the score."]
+    else:
+        out = ["SOUND: no music of any kind. Only the natural sounds of this place"
+               + (" and the voices quoted below." if lines else "; nobody speaks in this clip.")]
     out.append(f"LOOK: {look.get('style', 'live-action footage, natural skin with visible pores').rstrip('.')}.")
     out += [f"{panel(g, look[k])}." for k, g in LOOK_KEYS.items() if look.get(k) and k != "tempo"]
     if look.get("lens"):
@@ -333,7 +337,8 @@ def build_prompt(data, s):
                 row += " " + spoken(ln, assets, ln["who"] not in heard, tags.get(ln["who"]))
                 heard.add(ln["who"])
         out.append(row)
-    out.append("LIMITS: no score, no added whooshes or booms, no on-screen text, subtitles or logos. "
+    score = "no singing and no score beyond what is described above" if s.get("music") else "no score, no added whooshes or booms"
+    out.append(f"LIMITS: {score}, no on-screen text, subtitles or logos. "
                "Each person has two arms and two legs at all times. Nobody speaks or mouths words outside the quoted lines.")
     return "\n".join(out)
 

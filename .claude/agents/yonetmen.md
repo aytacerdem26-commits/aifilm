@@ -17,6 +17,7 @@ prompt'a çevirir. Böylece ses kartı, ışık ve referanslar bütün kliplerde
 `description_tr` ve `notes` Türkçe.
 
 - `look`: `style` cümlesi + sanat yönetmeninin panel anahtarları (`camera`, `lens_type`, `aperture`, `era`, `genre`, `tempo`).
+- `music` (klip alanı, isteğe bağlı): müziği modelin sahneyle birlikte üretmesi istenirse İngilizce tarif; hangi anda girip hangi saniyede sustuğunu yaz. Boş bırakılırsa klip müziksizdir.
 - `scenes.<no>.light`: sahnenin **tek** ışık cümlesi (o mekândaki gerçek kaynak ve yönü). Yanına isteğe bağlı
   `light_preset` ve `palette` anahtarı. İkisi birbiriyle çelişmesin. `crowd`: varsa arka plan insanları.
 - **Panel** (`python3 scripts/cekim.py panel move|emotion|light|…`): anahtarı sen seçersin, cümleyi betik yazar.
